@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  FAILED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  priceCents  Int
+  filePath    String // caminho interno do arquivo; a URL de download é gerada (assinada) só se Order=PAID
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  orders      Order[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  productId     String
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerName  String
+  customerEmail String
+  totalCents    Int
+  status        OrderStatus @default(PENDING)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  payments      Payment[]
+
+  @@index([customerEmail])
+  @@index([productId])
+}
+
+model Payment {
+  id               String         @id @default(cuid())
+  orderId          String
+  order            Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  gateway          String
+  gatewayPaymentId String?        @unique
+  method           String         @default("pix")
+  amountCents      Int
+  status           PaymentStatus  @default(PENDING)
+  pixCode          String?
+  expiresAt        DateTime?
+  failureReason    String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  events           PaymentEvent[]
+
+  @@index([orderId])
+  @@index([status, expiresAt]) // para o job que expira pagamentos pendentes
+}
+
+model PaymentEvent {
+  id         String         @id @default(cuid())
+  paymentId  String
+  payment    Payment        @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  source     String // "webhook", "polling", "simulate"...
+  fromStatus PaymentStatus?
+  toStatus   PaymentStatus
+  externalId String?
+  createdAt  DateTime       @default(now())
+
+  @@unique([source, externalId]) // ignora webhooks duplicados
+  @@index([paymentId])
+}

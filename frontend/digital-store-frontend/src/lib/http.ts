@@ -1,0 +1,51 @@
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+export class HttpError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: {
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...init.headers,
+    },
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const message = Array.isArray(body.message)
+      ? body.message.join(", ")
+      : body.message;
+    throw new HttpError(message || `Erro ${res.status}`, res.status);
+  }
+
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+const withBody =
+  (method: string) =>
+  <T>(path: string, body?: unknown, init: RequestInit = {}) =>
+    request<T>(path, {
+      ...init,
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+
+export const api = {
+  get: <T>(path: string, init?: RequestInit) =>
+    request<T>(path, { ...init, method: "GET" }),
+  post: withBody("POST"),
+  put: withBody("PUT"),
+  patch: withBody("PATCH"),
+  delete: <T>(path: string, init?: RequestInit) =>
+    request<T>(path, { ...init, method: "DELETE" }),
+};
