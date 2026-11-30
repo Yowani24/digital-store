@@ -1,4 +1,4 @@
-import { OrderStatus } from '@prisma/client';
+import { OrderStatus } from '../../generated/prisma/enums';
 import { Payment } from '../../payment/entities/payment.entity';
 import { Product } from '../../product/entities/product.entity';
 

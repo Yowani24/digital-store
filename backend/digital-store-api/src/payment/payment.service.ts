@@ -7,8 +7,8 @@ import {
 import { UpdatePaymentDto } from './dto/update-payment.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { StripeService } from './stripe.service';
-import { OrderStatus, PaymentStatus } from '@prisma/client';
 import type Stripe from 'stripe';
+import { OrderStatus, PaymentStatus } from '../generated/prisma/enums';
 
 @Injectable()
 export class PaymentService {
