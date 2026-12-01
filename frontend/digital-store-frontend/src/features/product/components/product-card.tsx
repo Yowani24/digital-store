@@ -91,7 +91,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 <h2 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
                   {product.name}
                 </h2>
-                <p className="text-sm text-slate-500 line-clamp-2 leading-relaxed">
+                <p className="text-sm text-slate-500 line-clamp-2 leading-relaxed truncate">
                   {product.description}
                 </p>
               </div>

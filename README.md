@@ -54,7 +54,7 @@ Os valores reais nunca vão para o repositório. Use os arquivos `.env.example` 
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`          | String de conexão do PostgreSQL do Supabase (Project Settings → Database), no formato `postgresql://USUARIO:SENHA@HOST:PORTA/postgres` |
 | `PORT`                  | Porta da API (padrão: 4000)                                                                                                            |
-| `WEB_ORIGIN`            | URL do front-end liberada no CORS                                                                                                      |
+| `WEB_ORIGIN`            | URL(s) do front-end liberada(s) no CORS, separadas por vírgula; em desenvolvimento, `http://localhost:3000` também é permitido         |
 | `STRIPE_SECRET_KEY`     | Chave secreta do Stripe (modo de teste)                                                                                                |
 | `STRIPE_WEBHOOK_SECRET` | Segredo de assinatura do webhook do Stripe                                                                                             |
 
