@@ -1,7 +1,7 @@
 export function StoreFooter() {
   return (
     <footer className="bg-[#201c4d] text-indigo-100">
-      <div className="lg:hidden">
+      <div>
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-9 text-sm sm:grid-cols-3 sm:px-7">
           <div>
             <div className="flex items-center gap-1.5 font-bold text-white">
@@ -39,13 +39,6 @@ export function StoreFooter() {
             <span>© 2024 DigitalStore. Todos os direitos reservados.</span>
             <PaymentMethods />
           </div>
-        </div>
-      </div>
-
-      <div className="hidden border-t border-white/10 lg:block">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-indigo-300 sm:px-7">
-          <span>© 2024 DigitalStore. Todos os direitos reservados.</span>
-          <PaymentMethods />
         </div>
       </div>
     </footer>

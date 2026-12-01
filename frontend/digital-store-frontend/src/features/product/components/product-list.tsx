@@ -6,7 +6,6 @@ import {
   Box,
   ChevronLeft,
   ChevronRight,
-  Plus,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -23,7 +22,6 @@ import {
   type ProductCategory,
 } from "../product-presentation";
 import { ProductCard } from "./product-card";
-import { CreateProductForm } from "./product-form";
 import {
   ProductFilterControls,
   type CategoryCount,
@@ -41,7 +39,6 @@ export interface ProductListProps {
 
 export default function ProductList({ onSelectProduct }: ProductListProps) {
   const { data: products = [] } = useQuery(fetchProducts());
-  const [openModal, setOpenModal] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useQueryState(
     "q",
@@ -272,20 +269,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
   return (
     <div>
       <CustomModal
-        open={openModal}
-        onClose={() => setOpenModal(false)}
-        title="Novo produto"
-        description="Adicione os detalhes para publicar um novo item na loja."
-        size="lg"
-      >
-        <CreateProductForm
-          invalidateQueryKey={["products"]}
-          onCancel={() => setOpenModal(false)}
-          onSuccess={() => setOpenModal(false)}
-        />
-      </CustomModal>
-
-      <CustomModal
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
         title="Filtros"
@@ -411,15 +394,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
                   </select>
                 </label>
 
-                <button
-                  type="button"
-                  aria-label="Novo produto"
-                  title="Novo produto"
-                  onClick={() => setOpenModal(true)}
-                  className="hidden h-10 w-10 items-center justify-center rounded-full text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-800 sm:inline-flex"
-                >
-                  <Plus aria-hidden="true" className="h-5 w-5" />
-                </button>
               </div>
             </div>
 

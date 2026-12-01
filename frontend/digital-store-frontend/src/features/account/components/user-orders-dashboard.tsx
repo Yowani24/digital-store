@@ -13,10 +13,13 @@ import {
   Info,
   LayoutDashboard,
   PackageOpen,
+  Plus,
   Settings,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
+import { CustomModal } from "@/components/ui/custom-modal";
+import { CreateProductForm } from "@/features/product/components/product-form";
 import type { OrderStatus } from "@/service/order/order-interface";
 
 type OrderFilter = "ALL" | OrderStatus;
@@ -77,10 +80,25 @@ const unavailableSections: { label: string; icon: LucideIcon }[] = [
 
 export function UserOrdersDashboard() {
   const [activeFilter, setActiveFilter] = useState<OrderFilter>("ALL");
+  const [openProductModal, setOpenProductModal] = useState(false);
   const emptyTitle = emptyTitles[activeFilter];
 
   return (
     <section className="bg-slate-50">
+      <CustomModal
+        open={openProductModal}
+        onClose={() => setOpenProductModal(false)}
+        title="Novo produto"
+        description="Adicione os detalhes para publicar um novo item na loja."
+        size="lg"
+      >
+        <CreateProductForm
+          invalidateQueryKey={["products"]}
+          onCancel={() => setOpenProductModal(false)}
+          onSuccess={() => setOpenProductModal(false)}
+        />
+      </CustomModal>
+
       <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-8">
           <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -161,13 +179,23 @@ export function UserOrdersDashboard() {
                   Acompanhe suas compras em um só lugar.
                 </p>
               </div>
-              <Link
-                href="/"
-                className="hidden items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800 sm:inline-flex"
-              >
-                Explorar produtos
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOpenProductModal(true)}
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
+                >
+                  <Plus aria-hidden="true" className="h-4 w-4" />
+                  Novo produto
+                </button>
+                <Link
+                  href="/"
+                  className="hidden items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800 sm:inline-flex"
+                >
+                  Explorar produtos
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </div>
             </header>
 
             <div
