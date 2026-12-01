@@ -6,9 +6,9 @@ import type { FieldError } from "react-hook-form";
 type Accent = "indigo" | "violet" | "cyan";
 
 const FOCUS_CLASS: Record<Accent, string> = {
-  indigo: "focus:border-indigo-400",
-  violet: "focus:border-violet-400",
-  cyan: "focus:border-cyan-400",
+  indigo: "focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20",
+  violet: "focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20",
+  cyan: "focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20",
 };
 
 export interface CustomTextareaProps extends Omit<
@@ -38,7 +38,7 @@ export const CustomTextarea = forwardRef<
     resizable = false,
     className = "",
     id,
-    rows = 3,
+    rows = 4,
     ...textareaProps
   },
   ref,
@@ -58,11 +58,11 @@ export const CustomTextarea = forwardRef<
       .join(" ") || undefined;
 
   return (
-    <div className={`relative space-y-1.5 ${className}`}>
+    <div className={`relative space-y-2 ${className}`}>
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={textareaId}
-          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"
+          className="flex items-center gap-2 text-sm font-medium text-slate-200"
         >
           {icon}
           {label}
@@ -78,7 +78,7 @@ export const CustomTextarea = forwardRef<
         aria-invalid={invalid}
         aria-describedby={describedBy}
         className={[
-          "w-full rounded-lg border bg-white/5 p-3.5 text-sm text-white",
+          "w-full rounded-xl border bg-slate-900/80 p-4 text-sm text-white",
           "placeholder:text-slate-500 transition-colors focus:outline-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
           resizable ? "resize-y" : "resize-none",

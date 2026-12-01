@@ -6,9 +6,9 @@ import type { FieldError } from "react-hook-form";
 type Accent = "indigo" | "violet" | "cyan";
 
 const FOCUS_CLASS: Record<Accent, string> = {
-  indigo: "focus:border-indigo-400",
-  violet: "focus:border-violet-400",
-  cyan: "focus:border-cyan-400",
+  indigo: "focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20",
+  violet: "focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20",
+  cyan: "focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20",
 };
 
 export interface CustomInputProps extends Omit<
@@ -58,11 +58,11 @@ export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
         .join(" ") || undefined;
 
     return (
-      <div className={`relative space-y-1.5 ${className}`}>
+      <div className={`relative space-y-2 ${className}`}>
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor={inputId}
-            className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"
+            className="flex items-center gap-2 text-sm font-medium text-slate-200"
           >
             {icon}
             {label}
@@ -79,7 +79,7 @@ export const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
           aria-invalid={invalid}
           aria-describedby={describedBy}
           className={[
-            "h-11 w-full rounded-lg border bg-white/5 px-3.5 text-sm text-white",
+            "h-12 w-full rounded-xl border bg-slate-900/80 px-4 text-sm text-white",
             "placeholder:text-slate-500 transition-colors focus:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
             mono ? "font-mono" : "",

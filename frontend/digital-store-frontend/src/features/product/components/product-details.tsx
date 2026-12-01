@@ -4,21 +4,21 @@ import React, { useEffect } from "react";
 import { notFound, useParams, useRouter } from "next/navigation";
 import {
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
 import {
-  ArrowLeft,
   ArrowUpRight,
   Box,
-  Calendar,
   CheckCircle2,
+  ChevronRight,
   CreditCard,
   Download,
-  FileArchive,
   Loader2,
   ShieldCheck,
+  ShoppingBag,
   Trash,
   type LucideIcon,
 } from "lucide-react";
@@ -28,10 +28,12 @@ import {
   type CreateOrderInput,
 } from "@/service/order/order-service";
 import { createCheckout } from "@/service/payment/payment-service";
-import { fetchProductById } from "../queries";
+import { fetchProductById, fetchProducts } from "../queries";
 import { formatBRL, formatDate } from "@/lib/format";
 import Link from "next/link";
 import { deleteProduct } from "@/service/product/product-service";
+import { getPaidSalesCount, getProductCategory } from "../product-presentation";
+import { ProductCard } from "./product-card";
 
 /* --------------------------------- Tipos ---------------------------------- */
 
@@ -59,16 +61,6 @@ const ORDER_STATUS_LABEL: Record<string, string> = {
   EXPIRED: "Expirado",
 };
 
-const GRADIENT_TEXT_STYLE: React.CSSProperties = {
-  backgroundImage:
-    "linear-gradient(90deg, #ffffff 0%, #c4b5fd 55%, #67e8f9 100%)",
-};
-
-const GRADIENT_BUTTON_STYLE: React.CSSProperties = {
-  backgroundImage:
-    "linear-gradient(90deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%)",
-};
-
 /* -------------------------------- Helpers --------------------------------- */
 
 const getFileFormat = (filePath: string): string => {
@@ -87,33 +79,31 @@ const InfoCard: React.FC<{
   title: string;
   children: React.ReactNode;
 }> = ({ icon: Icon, iconClassName, title, children }) => (
-  <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3.5">
+  <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
     <Icon className={`h-4 w-4 shrink-0 ${iconClassName}`} />
     <div className="min-w-0 text-xs">
-      <p className="font-semibold text-white">{title}</p>
-      <p className="truncate text-slate-400">{children}</p>
+      <p className="font-semibold text-slate-800">{title}</p>
+      <p className="truncate text-slate-500">{children}</p>
     </div>
   </div>
 );
 
-const GradientTitle: React.FC<{ children: React.ReactNode }> = ({
+const DetailTitle: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
   <h1
-    className="wrap-break-word bg-clip-text text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl"
-    style={GRADIENT_TEXT_STYLE}
+    className="wrap-break-word text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl"
   >
     {children}
   </h1>
 );
 
-const GradientButton: React.FC<
+const PrimaryButton: React.FC<
   React.ButtonHTMLAttributes<HTMLButtonElement>
 > = ({ children, className = "", ...props }) => (
   <button
     type="button"
-    style={GRADIENT_BUTTON_STYLE}
-    className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 transition-all hover:opacity-95 disabled:pointer-events-none disabled:opacity-40 ${className}`}
+    className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:pointer-events-none disabled:opacity-50 ${className}`}
     {...props}
   >
     {children}
@@ -141,25 +131,25 @@ const OrderCreatedView: React.FC<{
     <div className="space-y-4">
       <div
         role="status"
-        className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300"
+        className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
       >
         <CheckCircle2 className="h-4 w-4" />
         Pedido criado com sucesso
       </div>
 
       <div className="space-y-1.5">
-        <GradientTitle>Pedido #{order.id} gerado</GradientTitle>
-        <p className="text-sm leading-relaxed text-slate-300">
+        <DetailTitle>Pedido #{order.id} gerado</DetailTitle>
+        <p className="text-sm leading-relaxed text-slate-600">
           Seu pedido de{" "}
-          <span className="font-semibold text-white">{product.name}</span> foi
-          registrado. Inicie o pagamento para concluir a compra.
+          <span className="font-semibold text-slate-900">{product.name}</span>{" "}
+          foi registrado. Inicie o pagamento para concluir a compra.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
         <InfoCard
           icon={ShieldCheck}
-          iconClassName="text-emerald-400"
+          iconClassName="text-emerald-600"
           title="Status do pedido"
         >
           {ORDER_STATUS_LABEL[order.status ?? "PENDING"] ??
@@ -169,7 +159,7 @@ const OrderCreatedView: React.FC<{
 
         <InfoCard
           icon={CreditCard}
-          iconClassName="text-cyan-400"
+          iconClassName="text-cyan-600"
           title="Valor total"
         >
           {formatBRL(order.totalCents ?? product.priceCents)}
@@ -179,24 +169,24 @@ const OrderCreatedView: React.FC<{
       {errorMessage && (
         <p
           role="alert"
-          className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
         >
           {errorMessage}
         </p>
       )}
     </div>
 
-    <div className="flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
       <button
         type="button"
         onClick={onBackToDetails}
         disabled={isStartingPayment}
-        className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 px-4 text-xs font-semibold text-slate-300 transition-all hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-40"
+        className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-50"
       >
         Voltar aos detalhes
       </button>
 
-      <GradientButton
+      <PrimaryButton
         onClick={onStartPayment}
         disabled={isStartingPayment}
         aria-busy={isStartingPayment}
@@ -213,7 +203,7 @@ const OrderCreatedView: React.FC<{
             <ArrowUpRight className="h-4 w-4" />
           </>
         )}
-      </GradientButton>
+      </PrimaryButton>
     </div>
   </div>
 );
@@ -222,8 +212,11 @@ const OrderCreatedView: React.FC<{
 
 const PaymentSuccessView: React.FC = () => (
   <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-    <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-    <GradientTitle>Pagamento confirmado</GradientTitle>
+    <CheckCircle2 className="h-12 w-12 text-emerald-600" />
+    <DetailTitle>Pagamento confirmado</DetailTitle>
+    <p className="text-sm text-slate-600">
+      Obrigado pela sua compra. O pagamento foi confirmado.
+    </p>
   </div>
 );
 
@@ -236,90 +229,56 @@ const ProductInfoView: React.FC<{
   errorMessage: string | null;
   onBuy: () => void;
 }> = ({ product, salesCount, isPending, errorMessage, onBuy }) => (
-  <>
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+  <div className="space-y-6">
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+        {getProductCategory(product)}
+      </span>
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+          product.active
+            ? "bg-emerald-50 text-emerald-700"
+            : "bg-slate-100 text-slate-500"
+        }`}
+      >
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold tracking-wider ${
-            product.active
-              ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-300"
-              : "border-slate-500/30 bg-slate-500/15 text-slate-400"
+          className={`h-1.5 w-1.5 rounded-full ${
+            product.active ? "bg-emerald-500" : "bg-slate-400"
           }`}
-        >
-          <span
-            className={`h-2 w-2 rounded-full ${
-              product.active ? "animate-pulse bg-emerald-400" : "bg-slate-500"
-            }`}
-          />
-          {product.active ? "Disponível" : "Indisponível"}
-        </span>
-
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300">
-          {salesCount} {salesCount === 1 ? "vendido" : "vendidos"}
-        </span>
-      </div>
-
-      <GradientTitle>{product.name}</GradientTitle>
-
-      <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-        {product.description}
-      </p>
-
-      <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-        <InfoCard
-          icon={Download}
-          iconClassName="text-cyan-400"
-          title="Entrega digital"
-        >
-          Link assinado pós-pagamento
-        </InfoCard>
-
-        <InfoCard
-          icon={ShieldCheck}
-          iconClassName="text-emerald-400"
-          title="Pagamento seguro"
-        >
-          Confirmação automática
-        </InfoCard>
-
-        <InfoCard
-          icon={FileArchive}
-          iconClassName="text-indigo-400"
-          title="Formato"
-        >
-          {getFileFormat(product.filePath)}
-        </InfoCard>
-
-        <InfoCard
-          icon={Calendar}
-          iconClassName="text-violet-400"
-          title="Publicado em"
-        >
-          {formatDate(product.createdAt)}
-        </InfoCard>
-      </div>
-
-      {errorMessage && (
-        <p
-          role="alert"
-          className="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300"
-        >
-          {errorMessage}
-        </p>
-      )}
+        />
+        {product.active ? "Disponível" : "Indisponível"}
+      </span>
+      <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+        <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5" />
+        {salesCount} {salesCount === 1 ? "venda" : "vendas"}
+      </span>
     </div>
 
-    <div className="flex flex-col justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center">
-      <div>
-        <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Investimento
-        </span>
-        <span className="text-2xl font-extrabold text-white sm:text-3xl">
-          {formatBRL(product.priceCents)}
+    <div className="space-y-3">
+      <DetailTitle>{product.name}</DetailTitle>
+      <p className="text-base leading-7 text-slate-600">
+        {product.description}
+      </p>
+    </div>
+
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span className="block text-sm font-medium text-slate-500">
+            Preço
+          </span>
+          <span className="text-3xl font-bold tracking-tight text-slate-900">
+            {formatBRL(product.priceCents)}
+          </span>
+        </div>
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+          <ShieldCheck aria-hidden="true" className="h-4 w-4" />
+          Compra segura
         </span>
       </div>
 
-      <GradientButton
+      <PrimaryButton
+        className="mt-5 w-full"
         disabled={!product.active || isPending}
         aria-busy={isPending}
         onClick={onBuy}
@@ -335,9 +294,38 @@ const ProductInfoView: React.FC<{
             <ArrowUpRight className="h-4 w-4" />
           </>
         )}
-      </GradientButton>
+      </PrimaryButton>
+      <p className="mt-3 text-center text-xs text-slate-500">
+        Você seguirá para o pagamento na próxima etapa.
+      </p>
     </div>
-  </>
+
+    <div className="grid gap-3 xl:grid-cols-2">
+      <InfoCard
+        icon={Download}
+        iconClassName="text-cyan-600"
+        title="Entrega digital"
+      >
+        Disponível após a confirmação do pagamento
+      </InfoCard>
+      <InfoCard
+        icon={ShieldCheck}
+        iconClassName="text-emerald-600"
+        title="Pagamento protegido"
+      >
+        Processado com segurança
+      </InfoCard>
+    </div>
+
+    {errorMessage && (
+      <p
+        role="alert"
+        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+      >
+        {errorMessage}
+      </p>
+    )}
+  </div>
 );
 
 /* ------------------------------- Componente -------------------------------- */
@@ -347,6 +335,8 @@ export const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const { data: product } = useSuspenseQuery(fetchProductById(id));
+  const { data: products = [], isError: recommendationsError } =
+    useQuery(fetchProducts());
 
   const [tab, setTab] = useQueryState(
     "tab",
@@ -384,9 +374,10 @@ export const ProductDetail: React.FC = () => {
   const createdOrder: CreatedOrder | null =
     createOrder.data ?? (orderId ? { id: orderId } : null);
 
-  const salesCount = (product.orders ?? []).filter(
-    (order) => order.status === "PAID",
-  ).length;
+  const salesCount = getPaidSalesCount(product);
+  const relatedProducts = products
+    .filter((item) => item.active && item.id !== product.id)
+    .slice(0, 3);
 
   const handleCreateOrder = () => {
     const input: CreateOrderInput = {
@@ -453,53 +444,161 @@ export const ProductDetail: React.FC = () => {
     );
   };
 
+  const isDetailsView = tab === "details" || (tab === "order" && !createdOrder);
+
   return (
-    <section className="relative z-10 mx-auto w-full max-w-5xl space-y-6 px-4 py-8 text-slate-100 sm:px-6 sm:py-12">
-      <div className="flex items-center justify-between">
-        <Link
-          href="/"
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-400 transition-all hover:bg-white/10 hover:text-slate-600 focus-visible:outline-2 focus-visible:outline-cyan-400"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar para a vitrine
-        </Link>
+    <div className="mx-auto w-full max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-7">
+      <div className="flex items-center justify-between gap-4">
+        <nav aria-label="Breadcrumb" className="min-w-0">
+          <ol className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-slate-500">
+            <li>
+              <Link href="/" className="transition-colors hover:text-indigo-600">
+                Início
+              </Link>
+            </li>
+            <li aria-hidden="true">
+              <ChevronRight className="h-4 w-4" />
+            </li>
+            <li>{getProductCategory(product)}</li>
+            <li aria-hidden="true">
+              <ChevronRight className="h-4 w-4" />
+            </li>
+            <li
+              aria-current="page"
+              className="max-w-[min(50vw,24rem)] truncate font-medium text-slate-800"
+            >
+              {product.name}
+            </li>
+          </ol>
+        </nav>
 
         {tab !== "success" && (
           <button
             type="button"
             aria-label={`Excluir ${product.name}`}
-            className="p-2 focus:opacity-100 text-slate-500 hover:text-rose-600 hover:bg-white/90 transition-all cursor-pointer bg-white/75 border border-slate-200/80 rounded-full shadow-xs"
+            title="Excluir produto"
+            aria-busy={deleteMutation.isPending}
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => deleteMutation.mutate(product.id)}
             disabled={deleteMutation.isPending}
           >
-            <Trash size={15} />
+            {deleteMutation.isPending ? (
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash aria-hidden="true" className="h-4 w-4" />
+            )}
           </button>
         )}
       </div>
 
-      <div className="rounded-xl bg-linear-to-br from-indigo-500/50 via-violet-500/30 to-cyan-400/50 p-px shadow-2xl shadow-black/50">
-        <div className="grid grid-cols-1 overflow-hidden rounded-xl bg-slate-950/95 backdrop-blur-xl lg:grid-cols-12">
-          {/* Vitrine (esquerda) */}
-          <div
-            className="relative flex min-h-60 flex-col justify-between border-b border-white/10 p-6 sm:min-h-72 lg:col-span-5 lg:border-b-0 lg:border-r"
-            style={{
-              backgroundImage:
-                "linear-gradient(135deg, rgba(79,70,229,0.35) 0%, rgba(124,58,237,0.25) 55%, rgba(6,182,212,0.3) 100%)",
-            }}
-          >
-            <div className="my-auto flex flex-col items-center justify-center space-y-3 py-6 text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/15 bg-slate-950/80 shadow-2xl">
-                <Box className="h-10 w-10 text-indigo-300" />
+      {isDetailsView ? (
+        <div className="space-y-10">
+          <section className="grid items-start gap-8 md:grid-cols-2">
+            <div className="relative flex h-[340px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-violet-100 via-indigo-50 to-cyan-100 xl:h-[440px]">
+              {salesCount > 0 && (
+                <span className="absolute left-5 top-5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
+                  {salesCount} {salesCount === 1 ? "venda" : "vendas"}
+                </span>
+              )}
+              <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-lg">
+                <Box aria-hidden="true" className="h-14 w-14 text-indigo-500" />
               </div>
+              <span className="absolute bottom-5 left-5 rounded-full border border-white/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600">
+                Produto digital
+              </span>
             </div>
-          </div>
 
-          {/* Conteúdo (direita): detalhes, pedido criado ou pagamento confirmado */}
-          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-7">
-            {renderContent()}
-          </div>
+            <div className="min-w-0 py-1">{renderContent()}</div>
+          </section>
+
+          <section className="grid gap-6 lg:grid-cols-3">
+            <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-2">
+              <h2 className="text-xl font-bold text-slate-900">
+                Descrição do produto
+              </h2>
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600 sm:text-base">
+                {product.description}
+              </p>
+            </article>
+
+            <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900">
+                Detalhes do produto
+              </h2>
+              <dl className="mt-4 divide-y divide-slate-100 text-sm">
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-slate-500">Formato</dt>
+                  <dd className="font-medium text-slate-800">
+                    {getFileFormat(product.filePath)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-slate-500">Disponibilidade</dt>
+                  <dd
+                    className={
+                      product.active
+                        ? "font-medium text-emerald-700"
+                        : "font-medium text-slate-500"
+                    }
+                  >
+                    {product.active ? "Disponível" : "Indisponível"}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-slate-500">Publicado em</dt>
+                  <dd className="font-medium text-slate-800">
+                    {formatDate(product.createdAt)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-slate-500">Vendas</dt>
+                  <dd className="font-medium text-slate-800">{salesCount}</dd>
+                </div>
+              </dl>
+            </aside>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold text-slate-900">
+                Avaliações dos clientes
+              </h2>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+                Sem avaliações
+              </span>
+            </div>
+            <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+              Este produto ainda não recebeu avaliações.
+            </p>
+          </section>
+
+          {relatedProducts.length > 0 && (
+            <section>
+              <h2 className="mb-5 text-xl font-bold text-slate-900">
+                Você também pode gostar
+              </h2>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                {relatedProducts.map((relatedProduct) => (
+                  <ProductCard
+                    key={relatedProduct.id}
+                    product={relatedProduct}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {recommendationsError && (
+            <p role="status" className="text-sm text-slate-500">
+              Não foi possível carregar recomendações no momento.
+            </p>
+          )}
         </div>
-      </div>
-    </section>
+      ) : (
+        <section className="mx-auto min-h-80 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          {renderContent()}
+        </section>
+      )}
+    </div>
   );
 };

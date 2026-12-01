@@ -1,9 +1,13 @@
 "use client";
 
 import React from "react";
-import { Box } from "lucide-react";
+import { BookOpen, CreditCard, Play, ShoppingBag } from "lucide-react";
 import { ProductInterface } from "@/service/product/product-interface";
 import Link from "next/link";
+import {
+  getPaidSalesCount,
+  getProductCategory,
+} from "../product-presentation";
 
 export interface ProductCardProps {
   product: ProductInterface;
@@ -12,17 +16,28 @@ export interface ProductCardProps {
   className?: string;
 }
 
-const BANNER_GRADIENTS = [
-  "from-indigo-100 via-violet-100 to-fuchsia-100",
-  "from-sky-100 via-indigo-100 to-cyan-100",
-  "from-emerald-100 via-teal-100 to-cyan-100",
-] as const;
-
-const ICON_ACCENTS = [
-  "text-indigo-600 group-hover:text-violet-600",
-  "text-sky-600 group-hover:text-indigo-600",
-  "text-emerald-600 group-hover:text-teal-600",
-] as const;
+const CATEGORY_ARTWORK = {
+  "E-books": {
+    gradient: "from-violet-200 via-purple-100 to-indigo-100",
+    icon: BookOpen,
+    accent: "text-indigo-500",
+  },
+  Templates: {
+    gradient: "from-sky-200 via-cyan-100 to-teal-100",
+    icon: ShoppingBag,
+    accent: "text-cyan-600",
+  },
+  Cursos: {
+    gradient: "from-fuchsia-200 via-pink-100 to-rose-100",
+    icon: Play,
+    accent: "text-fuchsia-500",
+  },
+  "Acesso digital": {
+    gradient: "from-cyan-200 via-teal-100 to-emerald-100",
+    icon: CreditCard,
+    accent: "text-cyan-600",
+  },
+} as const;
 
 const formatBRL = (cents: number): string =>
   new Intl.NumberFormat("pt-BR", {
@@ -32,82 +47,47 @@ const formatBRL = (cents: number): string =>
 
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
-  variantIndex = 0,
   className = "",
 }) => {
-  const idx = variantIndex % BANNER_GRADIENTS.length;
-  const gradient = BANNER_GRADIENTS[idx];
-  const iconAccent = ICON_ACCENTS[idx];
-
-  const totalSoldOrders =
-    product.orders?.reduce(
-      (total, order) => total + (order.status === "PAID" ? 1 : 0),
-      0,
-    ) ?? 0;
+  const category = getProductCategory(product);
+  const { gradient, icon: CategoryIcon, accent } = CATEGORY_ARTWORK[category];
+  const totalSoldOrders = getPaidSalesCount(product);
 
   return (
-    <Link href={`/product/${product.id}`}>
+    <Link
+      href={`/product/${product.id}`}
+      className={`group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md ${className}`}
+    >
       <article
-        className={`group relative rounded-2xl p-px bg-linear-to-br from-indigo-200/80 via-slate-200 to-cyan-200/80 hover:from-indigo-400 hover:via-violet-400 hover:to-cyan-400 transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-0.5 ${className}`}
+        className="flex h-full flex-col"
       >
-        <div className="h-full rounded-[15px] bg-white flex flex-col overflow-hidden">
-          {/* Gradient Artwork Header */}
-          <div
-            className={`relative h-44 bg-linear-to-br ${gradient} flex items-center justify-center overflow-hidden border-b border-slate-100`}
-          >
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[radial-gradient(#4f46e5_1px,transparent_1px)] bg-size-[16px_16px] opacity-10"
-            />
-
-            <div className="relative w-16 h-16 rounded-2xl bg-white/90 border border-white shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-              <Box className={`w-8 h-8 transition-colors ${iconAccent}`} />
-            </div>
-
-            <div className="absolute top-3 px-3 w-full flex items-start justify-between">
-              <span
-                className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border backdrop-blur-xs ${
-                  product.active
-                    ? "bg-emerald-50/90 text-emerald-700 border-emerald-200"
-                    : "bg-slate-100/90 text-slate-600 border-slate-200"
-                }`}
-              >
-                {product.active ? "disponível" : "esgotado"}
-              </span>
-            </div>
+        <div
+          className={`relative flex h-56 items-center justify-center bg-linear-to-br ${gradient}`}
+        >
+          <div className="flex h-18 w-18 items-center justify-center rounded-2xl bg-white shadow-md transition-transform group-hover:scale-105">
+            <CategoryIcon aria-hidden="true" className={`h-9 w-9 ${accent}`} />
           </div>
+          {totalSoldOrders > 0 && (
+            <span className="absolute left-4 top-4 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+              {totalSoldOrders === 1 ? "1 venda" : `${totalSoldOrders} vendas`}
+            </span>
+          )}
+        </div>
 
-          {/* Card Body */}
-          <div className="p-4 flex-1 flex flex-col justify-between gap-5">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200/70">
-                  {totalSoldOrders}{" "}
-                  {totalSoldOrders === 1 ? "vendido" : "vendidos"}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <h2 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">
-                  {product.name}
-                </h2>
-                <p className="text-sm text-slate-500 line-clamp-2 leading-relaxed truncate">
-                  {product.description}
-                </p>
-              </div>
-            </div>
-
-            {/* Price & CTA */}
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-              <div>
-                <span className="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                  Investimento
-                </span>
-                <span className="text-xl font-extrabold bg-linear-to-r from-slate-900 via-indigo-950 to-slate-800 bg-clip-text text-transparent">
-                  {formatBRL(product.priceCents)}
-                </span>
-              </div>
-            </div>
+        <div className="flex min-h-56 flex-1 flex-col px-6 py-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            {category}
+          </p>
+          <h2 className="mt-1.5 line-clamp-1 text-lg font-bold text-slate-900 transition-colors group-hover:text-indigo-600">
+            {product.name}
+          </h2>
+          <p className="mt-2 line-clamp-2 min-h-12 text-sm leading-5 text-slate-500">
+            {product.description}
+          </p>
+          <div className="mt-auto flex items-center justify-between pt-4">
+            <span className="text-xl font-extrabold text-slate-900">
+              {formatBRL(product.priceCents)}
+            </span>
           </div>
         </div>
       </article>

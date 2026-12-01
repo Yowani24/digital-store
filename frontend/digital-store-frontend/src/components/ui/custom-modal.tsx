@@ -20,6 +20,49 @@ const SIZE_CLASS: Record<NonNullable<CustomModalProps["size"]>, string> = {
   md: "max-w-lg",
   lg: "max-w-2xl",
 };
+
+const lockPageScroll = () => {
+  const { body, documentElement } = document;
+  const scrollY = window.scrollY;
+  const scrollbarWidth = Math.max(
+    0,
+    window.innerWidth - documentElement.clientWidth,
+  );
+  const bodyPaddingRight =
+    Number.parseFloat(window.getComputedStyle(body).paddingRight) || 0;
+  const previousStyles = {
+    htmlOverflow: documentElement.style.overflow,
+    bodyOverflow: body.style.overflow,
+    bodyPosition: body.style.position,
+    bodyTop: body.style.top,
+    bodyLeft: body.style.left,
+    bodyRight: body.style.right,
+    bodyWidth: body.style.width,
+    bodyPaddingRightInline: body.style.paddingRight,
+  };
+
+  documentElement.style.overflow = "hidden";
+  body.style.overflow = "hidden";
+  body.style.position = "fixed";
+  body.style.top = `-${scrollY}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+  body.style.paddingRight = `${bodyPaddingRight + scrollbarWidth}px`;
+
+  return () => {
+    documentElement.style.overflow = previousStyles.htmlOverflow;
+    body.style.overflow = previousStyles.bodyOverflow;
+    body.style.position = previousStyles.bodyPosition;
+    body.style.top = previousStyles.bodyTop;
+    body.style.left = previousStyles.bodyLeft;
+    body.style.right = previousStyles.bodyRight;
+    body.style.width = previousStyles.bodyWidth;
+    body.style.paddingRight = previousStyles.bodyPaddingRightInline;
+    window.scrollTo(0, scrollY);
+  };
+};
+
 const ModalDialog: React.FC<CustomModalProps> = ({
   onClose,
   title,
@@ -39,12 +82,13 @@ const ModalDialog: React.FC<CustomModalProps> = ({
     if (!dialog) return;
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
+    const unlockPageScroll = lockPageScroll();
     dialog.showModal();
 
     return () => {
       if (dialog.open) dialog.close();
-      // Devolve o foco para quem abriu o modal (ex.: o botão que o acionou).
-      previouslyFocused?.focus?.();
+      unlockPageScroll();
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, []);
 
@@ -75,14 +119,19 @@ const ModalDialog: React.FC<CustomModalProps> = ({
           />
 
           {/* Cabeçalho */}
-          <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-6 py-3">
-            <div className="">
+          <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
+            <div className="space-y-1">
               <h2
                 id={titleId}
-                className="text-base font-extrabold tracking-tight text-red-500"
+                className="text-lg font-bold tracking-tight text-white"
               >
                 {title}
               </h2>
+              {description && (
+                <p id={descriptionId} className="text-sm text-slate-400">
+                  {description}
+                </p>
+              )}
             </div>
 
             {showCloseButton && (
@@ -97,7 +146,7 @@ const ModalDialog: React.FC<CustomModalProps> = ({
             )}
           </header>
 
-          <div className="relative min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-5">
             {children}
           </div>
         </div>
