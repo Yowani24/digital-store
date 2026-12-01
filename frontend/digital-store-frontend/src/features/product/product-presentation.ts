@@ -1,6 +1,14 @@
 import { ProductInterface } from "@/service/product/product-interface";
 
-export type ProductCategory = "E-books" | "Templates" | "Cursos" | "Acesso digital";
+export const PRODUCT_CATEGORIES = [
+  "E-books",
+  "Templates",
+  "Cursos",
+  "Assets",
+  "Acesso digital",
+] as const;
+
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
 export function getProductCategory(product: ProductInterface): ProductCategory {
   const content = `${product.name} ${product.description}`.toLowerCase();
@@ -11,10 +19,28 @@ export function getProductCategory(product: ProductInterface): ProductCategory {
   if (content.includes("curso") || content.includes("aula")) {
     return "Cursos";
   }
+  if (
+    content.includes("asset") ||
+    content.includes("ícone") ||
+    content.includes("icone") ||
+    content.includes("vetor") ||
+    content.includes("svg")
+  ) {
+    return "Assets";
+  }
   if (content.includes("acesso") || content.includes("cartão")) {
     return "Acesso digital";
   }
   return "E-books";
+}
+
+export function getProductFormat(filePath: string): string | null {
+  const extension = filePath.match(/\.([a-z0-9]+)(?:$|[?#])/i)?.[1]?.toLowerCase();
+
+  if (!extension) return null;
+  if (extension === "fig" || extension === "figma") return "Figma";
+  if (["mp4", "mov", "webm", "m4v"].includes(extension)) return "Vídeo";
+  return extension.toUpperCase();
 }
 
 export function getPaidSalesCount(product: ProductInterface): number {

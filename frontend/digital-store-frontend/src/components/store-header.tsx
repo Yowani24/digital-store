@@ -54,9 +54,16 @@ export function StoreHeader() {
               2
             </span>
           </span>
-          <span className="rounded-full border border-indigo-500 px-3 py-2 font-medium leading-none text-indigo-600 lg:px-5 lg:py-2.5">
-            Entrar
-          </span>
+          <Link
+            href="/account/orders"
+            aria-label="Minha conta, João P."
+            className="flex items-center gap-2 rounded-full border border-indigo-200 py-1 pl-1 pr-2 font-medium leading-none text-indigo-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:pr-3"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-semibold text-indigo-700">
+              JP
+            </span>
+            <span className="hidden sm:inline">João P.</span>
+          </Link>
         </div>
       </nav>
     </header>

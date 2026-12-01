@@ -575,9 +575,9 @@ export const ProductDetail: React.FC = () => {
           {relatedProducts.length > 0 && (
             <section>
               <h2 className="mb-5 text-xl font-bold text-slate-900">
-                Você também pode gostar
+                Ver também
               </h2>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
                 {relatedProducts.map((relatedProduct) => (
                   <ProductCard
                     key={relatedProduct.id}

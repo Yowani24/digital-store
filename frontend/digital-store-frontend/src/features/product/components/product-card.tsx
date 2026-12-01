@@ -1,7 +1,16 @@
 "use client";
 
 import React from "react";
-import { BookOpen, CreditCard, Play, ShoppingBag } from "lucide-react";
+import {
+  BookOpen,
+  CreditCard,
+  Download,
+  Layers,
+  MapPin,
+  Play,
+  ShoppingBag,
+  Star,
+} from "lucide-react";
 import { ProductInterface } from "@/service/product/product-interface";
 import Link from "next/link";
 import {
@@ -32,6 +41,11 @@ const CATEGORY_ARTWORK = {
     icon: Play,
     accent: "text-fuchsia-500",
   },
+  Assets: {
+    gradient: "from-amber-200 via-orange-100 to-yellow-100",
+    icon: Layers,
+    accent: "text-amber-600",
+  },
   "Acesso digital": {
     gradient: "from-cyan-200 via-teal-100 to-emerald-100",
     icon: CreditCard,
@@ -56,36 +70,68 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <Link
       href={`/product/${product.id}`}
-      className={`group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md ${className}`}
+      className={`group block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md ${className}`}
     >
       <article
         className="flex h-full flex-col"
       >
         <div
-          className={`relative flex h-56 items-center justify-center bg-linear-to-br ${gradient}`}
+          className={`relative flex aspect-square items-center justify-center bg-linear-to-br ${gradient}`}
         >
-          <div className="flex h-18 w-18 items-center justify-center rounded-2xl bg-white shadow-md transition-transform group-hover:scale-105">
-            <CategoryIcon aria-hidden="true" className={`h-9 w-9 ${accent}`} />
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-md transition-transform group-hover:scale-105 sm:h-16 sm:w-16 sm:rounded-2xl">
+            <CategoryIcon
+              aria-hidden="true"
+              className={`h-6 w-6 sm:h-8 sm:w-8 ${accent}`}
+            />
           </div>
           {totalSoldOrders > 0 && (
-            <span className="absolute left-4 top-4 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+            <span className="absolute left-3 top-3 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 sm:left-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-xs">
               {totalSoldOrders === 1 ? "1 venda" : `${totalSoldOrders} vendas`}
             </span>
           )}
         </div>
 
-        <div className="flex min-h-56 flex-1 flex-col px-6 py-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <div className="flex min-h-36 flex-1 flex-col p-3 sm:min-h-40 sm:px-4 sm:py-4 lg:px-5">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-xs">
             {category}
           </p>
-          <h2 className="mt-1.5 line-clamp-1 text-lg font-bold text-slate-900 transition-colors group-hover:text-indigo-600">
+          <h2 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold text-slate-900 transition-colors group-hover:text-indigo-600 sm:mt-1.5 sm:text-base lg:text-lg">
             {product.name}
           </h2>
-          <p className="mt-2 line-clamp-2 min-h-12 text-sm leading-5 text-slate-500">
-            {product.description}
-          </p>
-          <div className="mt-auto flex items-center justify-between pt-4">
-            <span className="text-xl font-extrabold text-slate-900">
+
+          <div className="mt-1 flex items-center gap-1">
+            <span aria-hidden="true" className="flex items-center">
+              {Array.from({ length: 5 }, (_, index) => (
+                <Star
+                  key={index}
+                  className="h-3 w-3 text-amber-400 sm:h-3.5 sm:w-3.5"
+                />
+              ))}
+            </span>
+            <span className="text-[10px] text-slate-500 sm:text-xs">
+              Sem avaliações
+            </span>
+          </div>
+
+          <div className="mt-2 space-y-1 text-[10px] leading-4 text-slate-500 sm:text-xs">
+            <span className="flex items-center gap-1.5">
+              <Download
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 text-emerald-600"
+              />
+              Entrega digital grátis
+            </span>
+            <span className="flex items-center gap-1.5">
+              <MapPin
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 text-slate-400"
+              />
+              Retirada física indisponível
+            </span>
+          </div>
+
+          <div className="mt-auto flex items-center justify-between pt-2 sm:pt-3">
+            <span className="text-base font-extrabold text-slate-900 sm:text-lg lg:text-xl">
               {formatBRL(product.priceCents)}
             </span>
           </div>

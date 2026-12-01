@@ -11,6 +11,7 @@ export interface CustomModalProps {
   description?: string;
   children?: React.ReactNode;
   size?: "sm" | "md" | "lg";
+  variant?: "default" | "bottom-sheet";
   closeOnBackdropClick?: boolean;
   showCloseButton?: boolean;
 }
@@ -69,6 +70,7 @@ const ModalDialog: React.FC<CustomModalProps> = ({
   description,
   children,
   size = "md",
+  variant = "default",
   closeOnBackdropClick = true,
   showCloseButton = true,
 }) => {
@@ -76,6 +78,7 @@ const ModalDialog: React.FC<CustomModalProps> = ({
   const uid = useId();
   const titleId = `${uid}-title`;
   const descriptionId = `${uid}-description`;
+  const isBottomSheet = variant === "bottom-sheet";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -105,30 +108,61 @@ const ModalDialog: React.FC<CustomModalProps> = ({
         if (closeOnBackdropClick && event.target === event.currentTarget)
           onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${SIZE_CLASS[size]} overflow-visible bg-transparent p-0 text-slate-100 opacity-100 scale-100 transition duration-150 starting:opacity-0 starting:scale-95 backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm`}
+      className={`${
+        isBottomSheet
+          ? "fixed inset-x-0 bottom-0 top-auto m-0 max-h-[88dvh] w-full max-w-none md:inset-y-0 md:m-auto md:w-[calc(100%-2rem)] md:max-w-2xl"
+          : `m-auto w-[calc(100%-2rem)] ${SIZE_CLASS[size]}`
+      } overflow-visible bg-transparent p-0 text-slate-100 opacity-100 scale-100 transition duration-150 starting:opacity-0 starting:scale-95 backdrop:bg-slate-950/70 backdrop:backdrop-blur-sm`}
     >
-      <div className="rounded-2xl p-px bg-linear-to-br from-indigo-500/50 via-violet-500/30 to-cyan-400/50 shadow-2xl shadow-black/50">
-        <div className="relative flex max-h-[calc(100dvh-2rem-2px)] flex-col overflow-hidden rounded-[15px] bg-slate-950/95">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-30 blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(99,102,241,0.7), rgba(34,211,238,0.2) 65%, transparent)",
-            }}
-          />
+      <div
+        className={
+          isBottomSheet
+            ? "rounded-t-2xl bg-white shadow-2xl md:rounded-2xl"
+            : "rounded-2xl bg-linear-to-br from-indigo-500/50 via-violet-500/30 to-cyan-400/50 p-px shadow-2xl shadow-black/50"
+        }
+      >
+        <div
+          className={`relative flex ${
+            isBottomSheet
+              ? "max-h-[88dvh] flex-col overflow-hidden rounded-t-2xl bg-white md:rounded-2xl"
+              : "max-h-[calc(100dvh-2rem-2px)] flex-col overflow-hidden rounded-[15px] bg-slate-950/95"
+          }`}
+        >
+          {!isBottomSheet && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-30 blur-3xl"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(99,102,241,0.7), rgba(34,211,238,0.2) 65%, transparent)",
+              }}
+            />
+          )}
 
           {/* Cabeçalho */}
-          <header className="relative flex shrink-0 items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
+          <header
+            className={`relative flex shrink-0 items-start justify-between gap-4 border-b px-5 py-4 sm:px-6 ${
+              isBottomSheet
+                ? "border-slate-100"
+                : "border-white/10"
+            }`}
+          >
             <div className="space-y-1">
               <h2
                 id={titleId}
-                className="text-lg font-bold tracking-tight text-white"
+                className={`text-lg font-bold tracking-tight ${
+                  isBottomSheet ? "text-slate-900" : "text-white"
+                }`}
               >
                 {title}
               </h2>
               {description && (
-                <p id={descriptionId} className="text-sm text-slate-400">
+                <p
+                  id={descriptionId}
+                  className={`text-sm ${
+                    isBottomSheet ? "text-slate-500" : "text-slate-400"
+                  }`}
+                >
                   {description}
                 </p>
               )}
@@ -139,14 +173,22 @@ const ModalDialog: React.FC<CustomModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar"
-                className="-mr-2 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
+                className={`-mr-2 -mt-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400 ${
+                  isBottomSheet
+                    ? "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                    : "text-slate-400 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </header>
 
-          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-5">
+          <div
+            className={`relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${
+              isBottomSheet ? "p-0" : "p-4 sm:p-5"
+            }`}
+          >
             {children}
           </div>
         </div>
