@@ -11,16 +11,26 @@ import {
   Send,
   CheckCircle2,
   LoaderCircle,
+  MapPin,
+  Package,
+  Truck,
 } from "lucide-react";
 import { CustomInput } from "@/components/ui/custom-input";
 import { CustomTextarea } from "@/components/ui/custom-textarea";
 import { createProduct } from "@/service/product/product-service";
+import type { ProductType } from "@/service/product/product-interface";
 
 export interface ProductFormPayload {
   name: string;
   description: string;
   priceCents: number;
-  filePath: string;
+  productType: ProductType;
+  filePath: string | null;
+  stock: number | null;
+  shippingAvailable: boolean;
+  pickupAvailable: boolean;
+  shippingFeeCents: number | null;
+  pickupInstructions: string | null;
   active: boolean;
 }
 
@@ -33,16 +43,28 @@ export interface CreateProductFormProps {
 interface ProductFormValues {
   name: string;
   description: string;
+  productType: ProductType;
   priceCents: string;
   filePath: string;
+  stock: string;
+  shippingAvailable: boolean;
+  pickupAvailable: boolean;
+  shippingFeeCents: string;
+  pickupInstructions: string;
   active: boolean;
 }
 
 const INITIAL_VALUES: ProductFormValues = {
   name: "",
   description: "",
+  productType: "DIGITAL",
   priceCents: "",
   filePath: "",
+  stock: "",
+  shippingAvailable: true,
+  pickupAvailable: false,
+  shippingFeeCents: "0",
+  pickupInstructions: "",
   active: true,
 };
 
@@ -58,6 +80,12 @@ const formatBRL = (cents: number): string =>
 
 const notBlank = (message: string) => (value: string) =>
   value.trim().length > 0 || message;
+
+const parseNonnegativeInteger = (value: string): number => {
+  if (!/^\d+$/.test(value)) return Number.NaN;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : Number.NaN;
+};
 
 const parsePriceCents = (value: string): number => {
   if (!/^\d+$/.test(value)) return Number.NaN;
@@ -112,6 +140,11 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
     mode: "onTouched",
     defaultValues: INITIAL_VALUES,
   });
+  const productType = useWatch({ control, name: "productType" }) ?? "DIGITAL";
+  const shippingAvailable =
+    useWatch({ control, name: "shippingAvailable" }) ?? false;
+  const pickupAvailable =
+    useWatch({ control, name: "pickupAvailable" }) ?? false;
 
   const createProductMutation = useMutation({
     mutationFn: createProduct,
@@ -127,11 +160,24 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
   const { isPending, isSuccess, isError, error } = createProductMutation;
 
   const onSubmit = (data: ProductFormValues) => {
+    const isPhysical = data.productType === "PHYSICAL";
     const payload: ProductFormPayload = {
       name: data.name.trim(),
       description: data.description.trim(),
       priceCents: parsePriceCents(data.priceCents),
-      filePath: data.filePath.trim(),
+      productType: data.productType,
+      filePath: isPhysical ? null : data.filePath.trim(),
+      stock: isPhysical ? parseNonnegativeInteger(data.stock) : null,
+      shippingAvailable: isPhysical && data.shippingAvailable,
+      pickupAvailable: isPhysical && data.pickupAvailable,
+      shippingFeeCents:
+        isPhysical && data.shippingAvailable
+          ? parseNonnegativeInteger(data.shippingFeeCents)
+          : null,
+      pickupInstructions:
+        isPhysical && data.pickupAvailable
+          ? data.pickupInstructions.trim()
+          : null,
       active: data.active,
     };
 
@@ -155,6 +201,22 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
         disabled={isPending}
         className="relative m-0 min-w-0 space-y-5 border-0 p-0"
       >
+        <label className="block min-w-0 text-sm font-medium text-slate-200">
+          Tipo de produto
+          <select
+            {...register("productType")}
+            className="mt-2 h-11 w-full rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
+          >
+            <option value="DIGITAL">Produto digital</option>
+            <option value="PHYSICAL">Produto físico</option>
+          </select>
+          <span className="mt-1 block text-xs font-normal text-slate-400">
+            {productType === "PHYSICAL"
+              ? "Defina o estoque e as formas de entrega."
+              : "Informe o arquivo disponibilizado após a compra."}
+          </span>
+        </label>
+
         <CustomInput
           label="Nome do produto"
           icon={<Tag aria-hidden="true" className="h-4 w-4 text-indigo-400" />}
@@ -199,7 +261,7 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
           })}
         />
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
           <CustomInput
             label="Preço"
             icon={<Coins aria-hidden="true" className="h-4 w-4 text-cyan-400" />}
@@ -229,27 +291,160 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
             })}
           />
 
-          <CustomInput
-            label="Caminho do arquivo"
-            icon={
-              <FileArchive
-                aria-hidden="true"
-                className="h-4 w-4 text-indigo-400"
-              />
-            }
-            placeholder="files/ebook.pdf"
-            hint="Use um caminho relativo, sem barra inicial."
-            spellCheck={false}
-            mono
-            error={errors.filePath}
-            {...register("filePath", {
-              required: "Informe o caminho do arquivo.",
-              validate: (value) =>
-                SAFE_RELATIVE_PATH.test(value.trim()) ||
-                "Use letras, números, -, _, . e /, sem '/' inicial ou '..'.",
-            })}
-          />
+          {productType === "DIGITAL" ? (
+            <CustomInput
+              label="Caminho do arquivo"
+              icon={
+                <FileArchive
+                  aria-hidden="true"
+                  className="h-4 w-4 text-indigo-400"
+                />
+              }
+              placeholder="files/ebook.pdf"
+              hint="Use um caminho relativo, sem barra inicial."
+              spellCheck={false}
+              mono
+              error={errors.filePath}
+              {...register("filePath", {
+                required: "Informe o caminho do arquivo.",
+                validate: (value) =>
+                  SAFE_RELATIVE_PATH.test(value.trim()) ||
+                  "Use letras, números, -, _, . e /, sem '/' inicial ou '..'.",
+              })}
+            />
+          ) : (
+            <CustomInput
+              label="Estoque disponível"
+              icon={
+                <Package
+                  aria-hidden="true"
+                  className="h-4 w-4 text-indigo-400"
+                />
+              }
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_PRICE_CENTS}
+              step={1}
+              placeholder="Ex.: 25"
+              hint="Quantidade disponível para venda."
+              error={errors.stock}
+              {...register("stock", {
+                required: "Informe a quantidade em estoque.",
+                validate: (value) => {
+                  const quantity = parseNonnegativeInteger(value);
+                  if (!Number.isInteger(quantity)) {
+                    return "Informe uma quantidade inteira válida.";
+                  }
+                  if (quantity > MAX_PRICE_CENTS) {
+                    return "Quantidade acima do limite permitido.";
+                  }
+                  return true;
+                },
+              })}
+            />
+          )}
         </div>
+
+        {productType === "PHYSICAL" && (
+          <div className="space-y-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div>
+              <p className="text-sm font-semibold text-slate-100">
+                Formas de entrega
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                Escolha pelo menos uma opção para o cliente.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 px-3 text-sm text-slate-200">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-indigo-500"
+                  {...register("shippingAvailable", {
+                    validate: (_, values) =>
+                      values.productType !== "PHYSICAL" ||
+                      values.shippingAvailable ||
+                      values.pickupAvailable ||
+                      "Selecione uma forma de entrega.",
+                  })}
+                />
+                <Truck aria-hidden="true" className="h-4 w-4 text-indigo-300" />
+                Envio ao endereço
+              </label>
+              <label className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 px-3 text-sm text-slate-200">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-indigo-500"
+                  {...register("pickupAvailable")}
+                />
+                <MapPin aria-hidden="true" className="h-4 w-4 text-indigo-300" />
+                Retirada no local
+              </label>
+            </div>
+            {errors.shippingAvailable?.message && (
+              <p role="alert" className="text-xs text-rose-300">
+                {errors.shippingAvailable.message}
+              </p>
+            )}
+
+            {shippingAvailable && (
+              <CustomInput
+                label="Frete (em centavos)"
+                icon={
+                  <Truck
+                    aria-hidden="true"
+                    className="h-4 w-4 text-cyan-400"
+                  />
+                }
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_PRICE_CENTS}
+                step={1}
+                placeholder="Ex.: 1500"
+                hint="Digite em centavos (1500 = R$ 15,00). Use 0 para frete grátis."
+                mono
+                error={errors.shippingFeeCents}
+                {...register("shippingFeeCents", {
+                  validate: (value) => {
+                    if (!shippingAvailable) return true;
+                    const cents = parseNonnegativeInteger(value);
+                    if (!Number.isInteger(cents)) {
+                      return "Informe o frete em centavos.";
+                    }
+                    if (cents > MAX_PRICE_CENTS) {
+                      return "Frete acima do limite permitido.";
+                    }
+                    return true;
+                  },
+                })}
+              />
+            )}
+
+            {pickupAvailable && (
+              <CustomTextarea
+                label="Local e instruções para retirada"
+                icon={
+                  <MapPin
+                    aria-hidden="true"
+                    className="h-4 w-4 text-indigo-400"
+                  />
+                }
+                placeholder="Informe o endereço ou como combinar a retirada."
+                hint="Essas instruções serão exibidas ao cliente na compra."
+                rows={3}
+                error={errors.pickupInstructions}
+                {...register("pickupInstructions", {
+                  validate: (value) =>
+                    !pickupAvailable ||
+                    value.trim().length > 0 ||
+                    "Informe o local de retirada.",
+                })}
+              />
+            )}
+          </div>
+        )}
       </fieldset>
 
       {serverError && (

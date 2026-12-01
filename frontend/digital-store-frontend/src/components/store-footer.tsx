@@ -11,8 +11,8 @@ export function StoreFooter() {
               <span>DigitalStore</span>
             </div>
             <p className="mt-3 max-w-sm leading-6 text-indigo-200">
-              A plataforma definitiva para produtos digitais. Compra segura,
-              entrega imediata.
+              Encontre produtos digitais e físicos em um só lugar, com uma
+              experiência de compra simples e segura.
             </p>
           </div>
 

@@ -30,3 +30,20 @@ export const PaymentStatus = {
 } as const
 
 export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const ProductType = {
+  DIGITAL: 'DIGITAL',
+  PHYSICAL: 'PHYSICAL'
+} as const
+
+export type ProductType = (typeof ProductType)[keyof typeof ProductType]
+
+
+export const FulfillmentMethod = {
+  DIGITAL: 'DIGITAL',
+  SHIPPING: 'SHIPPING',
+  PICKUP: 'PICKUP'
+} as const
+
+export type FulfillmentMethod = (typeof FulfillmentMethod)[keyof typeof FulfillmentMethod]

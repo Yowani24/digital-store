@@ -10,6 +10,7 @@ import {
   Play,
   ShoppingBag,
   Star,
+  Truck,
 } from "lucide-react";
 import { ProductInterface } from "@/service/product/product-interface";
 import Link from "next/link";
@@ -51,6 +52,11 @@ const CATEGORY_ARTWORK = {
     icon: CreditCard,
     accent: "text-cyan-600",
   },
+  "Produtos físicos": {
+    gradient: "from-orange-200 via-amber-100 to-yellow-50",
+    icon: ShoppingBag,
+    accent: "text-amber-600",
+  },
 } as const;
 
 const formatBRL = (cents: number): string =>
@@ -66,6 +72,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const category = getProductCategory(product);
   const { gradient, icon: CategoryIcon, accent } = CATEGORY_ARTWORK[category];
   const totalSoldOrders = getPaidSalesCount(product);
+  const isPhysical = product.productType === "PHYSICAL";
 
   return (
     <Link
@@ -87,6 +94,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {totalSoldOrders > 0 && (
             <span className="absolute left-3 top-3 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 sm:left-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-xs">
               {totalSoldOrders === 1 ? "1 venda" : `${totalSoldOrders} vendas`}
+            </span>
+          )}
+          {isPhysical && product.stock === 0 && (
+            <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-semibold text-white sm:right-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-xs">
+              Esgotado
             </span>
           )}
         </div>
@@ -114,20 +126,47 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
 
           <div className="mt-2 space-y-1 text-[10px] leading-4 text-slate-500 sm:text-xs">
-            <span className="flex items-center gap-1.5">
-              <Download
-                aria-hidden="true"
-                className="h-3 w-3 shrink-0 text-emerald-600"
-              />
-              Entrega digital grátis
-            </span>
-            <span className="flex items-center gap-1.5">
-              <MapPin
-                aria-hidden="true"
-                className="h-3 w-3 shrink-0 text-slate-400"
-              />
-              Retirada física indisponível
-            </span>
+            {isPhysical ? (
+              <>
+                <span className="flex items-center gap-1.5">
+                  <Truck
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 text-emerald-600"
+                  />
+                  {product.shippingAvailable
+                    ? product.shippingFeeCents
+                      ? `Frete ${formatBRL(product.shippingFeeCents)}`
+                      : "Frete grátis"
+                    : "Envio indisponível"}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MapPin
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 text-slate-400"
+                  />
+                  {product.pickupAvailable
+                    ? "Retirada disponível"
+                    : "Retirada indisponível"}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="flex items-center gap-1.5">
+                  <Download
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 text-emerald-600"
+                  />
+                  Entrega digital grátis
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MapPin
+                    aria-hidden="true"
+                    className="h-3 w-3 shrink-0 text-slate-400"
+                  />
+                  Retirada física indisponível
+                </span>
+              </>
+            )}
           </div>
 
           <div className="mt-auto flex items-center justify-between pt-2 sm:pt-3">

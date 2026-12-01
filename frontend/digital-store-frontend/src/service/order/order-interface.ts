@@ -1,6 +1,22 @@
 import { ProductInterface } from "../product/product-interface";
 
-export type OrderStatus = "PENDING" | "PAID" | "CANCELED" | "REFUNDED";
+export type OrderStatus =
+  | "PENDING"
+  | "PAID"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "REFUNDED";
+export type FulfillmentMethod = "DIGITAL" | "SHIPPING" | "PICKUP";
+
+export interface ShippingAddress {
+  postalCode: string;
+  street: string;
+  number: string;
+  complement?: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
 
 export type PaymentStatus =
   | "PENDING"
@@ -18,6 +34,8 @@ export interface OrderInterface {
   productId: string;
   customerName: string;
   customerEmail: string;
+  fulfillmentMethod: FulfillmentMethod;
+  shippingAddress?: ShippingAddress | null;
   totalCents: number;
   status: OrderStatus;
   createdAt: string;

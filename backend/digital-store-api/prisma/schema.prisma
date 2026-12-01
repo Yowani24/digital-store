@@ -24,28 +24,49 @@ enum PaymentStatus {
   REFUNDED
 }
 
+enum ProductType {
+  DIGITAL
+  PHYSICAL
+}
+
+enum FulfillmentMethod {
+  DIGITAL
+  SHIPPING
+  PICKUP
+}
+
 model Product {
-  id          String   @id @default(cuid())
-  name        String
-  description String
-  priceCents  Int
-  filePath    String // caminho interno do arquivo; a URL de download é gerada (assinada) só se Order=PAID
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  orders      Order[]
+  id                 String      @id @default(cuid())
+  name               String
+  description        String
+  priceCents         Int
+  productType        ProductType @default(DIGITAL)
+  filePath           String?
+  stock              Int?
+  shippingAvailable  Boolean     @default(false)
+  pickupAvailable    Boolean     @default(false)
+  shippingFeeCents   Int?
+  pickupInstructions String?
+  active             Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+  orders             Order[]
 }
 
 model Order {
-  id            String      @id @default(cuid())
-  productId     String
-  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
-  customerName  String
-  customerEmail String
-  totalCents    Int
-  status        OrderStatus @default(PENDING)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  payments      Payment[]
+  id                 String            @id @default(cuid())
+  productId          String
+  product            Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerName       String
+  customerEmail      String
+  fulfillmentMethod  FulfillmentMethod @default(DIGITAL)
+  shippingAddress    Json?
+  totalCents         Int
+  stockReserved      Boolean           @default(false)
+  stockReservedUntil DateTime?
+  status             OrderStatus       @default(PENDING)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  payments           Payment[]
 
   @@index([customerEmail])
   @@index([productId])

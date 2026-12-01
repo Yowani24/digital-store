@@ -1,11 +1,17 @@
 import { api } from "@/lib/http";
-import { ProductInterface } from "./product-interface";
+import { ProductInterface, ProductType } from "./product-interface";
 
 export interface CreateProductInput {
   name: string;
   description: string;
   priceCents: number;
-  filePath: string;
+  productType: ProductType;
+  filePath: string | null;
+  stock: number | null;
+  shippingAvailable: boolean;
+  pickupAvailable: boolean;
+  shippingFeeCents: number | null;
+  pickupInstructions: string | null;
   active: boolean;
 }
 

@@ -299,11 +299,10 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
       <section className="bg-linear-to-r from-indigo-100 via-sky-50 to-cyan-50 px-4 py-10 text-center sm:px-6 sm:py-11">
         <div className="mx-auto max-w-3xl">
           <h1 className="mx-auto max-w-3xl text-2xl font-extrabold leading-tight tracking-tight text-[#272357] sm:text-3xl">
-            Produtos digitais para acelerar seus resultados
+            Tudo o que você procura em um só lugar
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            E-books, templates e ferramentas prontas para usar. Download
-            imediato.
+            Encontre produtos digitais e físicos para o seu dia a dia.
           </p>
         </div>
       </section>

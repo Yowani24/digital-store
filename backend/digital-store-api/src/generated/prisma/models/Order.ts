@@ -39,7 +39,10 @@ export type OrderMinAggregateOutputType = {
   productId: string | null
   customerName: string | null
   customerEmail: string | null
+  fulfillmentMethod: $Enums.FulfillmentMethod | null
   totalCents: number | null
+  stockReserved: boolean | null
+  stockReservedUntil: Date | null
   status: $Enums.OrderStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -50,7 +53,10 @@ export type OrderMaxAggregateOutputType = {
   productId: string | null
   customerName: string | null
   customerEmail: string | null
+  fulfillmentMethod: $Enums.FulfillmentMethod | null
   totalCents: number | null
+  stockReserved: boolean | null
+  stockReservedUntil: Date | null
   status: $Enums.OrderStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,7 +67,11 @@ export type OrderCountAggregateOutputType = {
   productId: number
   customerName: number
   customerEmail: number
+  fulfillmentMethod: number
+  shippingAddress: number
   totalCents: number
+  stockReserved: number
+  stockReservedUntil: number
   status: number
   createdAt: number
   updatedAt: number
@@ -82,7 +92,10 @@ export type OrderMinAggregateInputType = {
   productId?: true
   customerName?: true
   customerEmail?: true
+  fulfillmentMethod?: true
   totalCents?: true
+  stockReserved?: true
+  stockReservedUntil?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -93,7 +106,10 @@ export type OrderMaxAggregateInputType = {
   productId?: true
   customerName?: true
   customerEmail?: true
+  fulfillmentMethod?: true
   totalCents?: true
+  stockReserved?: true
+  stockReservedUntil?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -104,7 +120,11 @@ export type OrderCountAggregateInputType = {
   productId?: true
   customerName?: true
   customerEmail?: true
+  fulfillmentMethod?: true
+  shippingAddress?: true
   totalCents?: true
+  stockReserved?: true
+  stockReservedUntil?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -202,7 +222,11 @@ export type OrderGroupByOutputType = {
   productId: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod: $Enums.FulfillmentMethod
+  shippingAddress: runtime.JsonValue | null
   totalCents: number
+  stockReserved: boolean
+  stockReservedUntil: Date | null
   status: $Enums.OrderStatus
   createdAt: Date
   updatedAt: Date
@@ -236,7 +260,11 @@ export type OrderWhereInput = {
   productId?: Prisma.StringFilter<"Order"> | string
   customerName?: Prisma.StringFilter<"Order"> | string
   customerEmail?: Prisma.StringFilter<"Order"> | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFilter<"Order"> | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.JsonNullableFilter<"Order">
   totalCents?: Prisma.IntFilter<"Order"> | number
+  stockReserved?: Prisma.BoolFilter<"Order"> | boolean
+  stockReservedUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -249,7 +277,11 @@ export type OrderOrderByWithRelationInput = {
   productId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
+  fulfillmentMethod?: Prisma.SortOrder
+  shippingAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  stockReserved?: Prisma.SortOrder
+  stockReservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -265,7 +297,11 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   productId?: Prisma.StringFilter<"Order"> | string
   customerName?: Prisma.StringFilter<"Order"> | string
   customerEmail?: Prisma.StringFilter<"Order"> | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFilter<"Order"> | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.JsonNullableFilter<"Order">
   totalCents?: Prisma.IntFilter<"Order"> | number
+  stockReserved?: Prisma.BoolFilter<"Order"> | boolean
+  stockReservedUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -278,7 +314,11 @@ export type OrderOrderByWithAggregationInput = {
   productId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
+  fulfillmentMethod?: Prisma.SortOrder
+  shippingAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  stockReserved?: Prisma.SortOrder
+  stockReservedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -297,7 +337,11 @@ export type OrderScalarWhereWithAggregatesInput = {
   productId?: Prisma.StringWithAggregatesFilter<"Order"> | string
   customerName?: Prisma.StringWithAggregatesFilter<"Order"> | string
   customerEmail?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodWithAggregatesFilter<"Order"> | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.JsonNullableWithAggregatesFilter<"Order">
   totalCents?: Prisma.IntWithAggregatesFilter<"Order"> | number
+  stockReserved?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
+  stockReservedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusWithAggregatesFilter<"Order"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -307,7 +351,11 @@ export type OrderCreateInput = {
   id?: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -320,7 +368,11 @@ export type OrderUncheckedCreateInput = {
   productId: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -331,7 +383,11 @@ export type OrderUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -344,7 +400,11 @@ export type OrderUncheckedUpdateInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -356,7 +416,11 @@ export type OrderCreateManyInput = {
   productId: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -366,7 +430,11 @@ export type OrderUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -377,7 +445,11 @@ export type OrderUncheckedUpdateManyInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,7 +470,11 @@ export type OrderCountOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
+  fulfillmentMethod?: Prisma.SortOrder
+  shippingAddress?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  stockReserved?: Prisma.SortOrder
+  stockReservedUntil?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -413,7 +489,10 @@ export type OrderMaxOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
+  fulfillmentMethod?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  stockReserved?: Prisma.SortOrder
+  stockReservedUntil?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -424,7 +503,10 @@ export type OrderMinOrderByAggregateInput = {
   productId?: Prisma.SortOrder
   customerName?: Prisma.SortOrder
   customerEmail?: Prisma.SortOrder
+  fulfillmentMethod?: Prisma.SortOrder
   totalCents?: Prisma.SortOrder
+  stockReserved?: Prisma.SortOrder
+  stockReservedUntil?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -481,6 +563,14 @@ export type OrderUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
+export type EnumFulfillmentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.FulfillmentMethod
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
@@ -503,7 +593,11 @@ export type OrderCreateWithoutProductInput = {
   id?: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -514,7 +608,11 @@ export type OrderUncheckedCreateWithoutProductInput = {
   id?: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -555,7 +653,11 @@ export type OrderScalarWhereInput = {
   productId?: Prisma.StringFilter<"Order"> | string
   customerName?: Prisma.StringFilter<"Order"> | string
   customerEmail?: Prisma.StringFilter<"Order"> | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFilter<"Order"> | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.JsonNullableFilter<"Order">
   totalCents?: Prisma.IntFilter<"Order"> | number
+  stockReserved?: Prisma.BoolFilter<"Order"> | boolean
+  stockReservedUntil?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   status?: Prisma.EnumOrderStatusFilter<"Order"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -565,7 +667,11 @@ export type OrderCreateWithoutPaymentsInput = {
   id?: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -577,7 +683,11 @@ export type OrderUncheckedCreateWithoutPaymentsInput = {
   productId: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -603,7 +713,11 @@ export type OrderUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -615,7 +729,11 @@ export type OrderUncheckedUpdateWithoutPaymentsInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -625,7 +743,11 @@ export type OrderCreateManyProductInput = {
   id?: string
   customerName: string
   customerEmail: string
+  fulfillmentMethod?: $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents: number
+  stockReserved?: boolean
+  stockReservedUntil?: Date | string | null
   status?: $Enums.OrderStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -635,7 +757,11 @@ export type OrderUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -646,7 +772,11 @@ export type OrderUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -657,7 +787,11 @@ export type OrderUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerName?: Prisma.StringFieldUpdateOperationsInput | string
   customerEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  fulfillmentMethod?: Prisma.EnumFulfillmentMethodFieldUpdateOperationsInput | $Enums.FulfillmentMethod
+  shippingAddress?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   totalCents?: Prisma.IntFieldUpdateOperationsInput | number
+  stockReserved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockReservedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -699,7 +833,11 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   productId?: boolean
   customerName?: boolean
   customerEmail?: boolean
+  fulfillmentMethod?: boolean
+  shippingAddress?: boolean
   totalCents?: boolean
+  stockReserved?: boolean
+  stockReservedUntil?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -713,7 +851,11 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   productId?: boolean
   customerName?: boolean
   customerEmail?: boolean
+  fulfillmentMethod?: boolean
+  shippingAddress?: boolean
   totalCents?: boolean
+  stockReserved?: boolean
+  stockReservedUntil?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -725,7 +867,11 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   productId?: boolean
   customerName?: boolean
   customerEmail?: boolean
+  fulfillmentMethod?: boolean
+  shippingAddress?: boolean
   totalCents?: boolean
+  stockReserved?: boolean
+  stockReservedUntil?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -737,13 +883,17 @@ export type OrderSelectScalar = {
   productId?: boolean
   customerName?: boolean
   customerEmail?: boolean
+  fulfillmentMethod?: boolean
+  shippingAddress?: boolean
   totalCents?: boolean
+  stockReserved?: boolean
+  stockReservedUntil?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "customerName" | "customerEmail" | "totalCents" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "customerName" | "customerEmail" | "fulfillmentMethod" | "shippingAddress" | "totalCents" | "stockReserved" | "stockReservedUntil" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   payments?: boolean | Prisma.Order$paymentsArgs<ExtArgs>
@@ -767,7 +917,11 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     productId: string
     customerName: string
     customerEmail: string
+    fulfillmentMethod: $Enums.FulfillmentMethod
+    shippingAddress: runtime.JsonValue | null
     totalCents: number
+    stockReserved: boolean
+    stockReservedUntil: Date | null
     status: $Enums.OrderStatus
     createdAt: Date
     updatedAt: Date
@@ -1200,7 +1354,11 @@ export interface OrderFieldRefs {
   readonly productId: Prisma.FieldRef<"Order", 'String'>
   readonly customerName: Prisma.FieldRef<"Order", 'String'>
   readonly customerEmail: Prisma.FieldRef<"Order", 'String'>
+  readonly fulfillmentMethod: Prisma.FieldRef<"Order", 'FulfillmentMethod'>
+  readonly shippingAddress: Prisma.FieldRef<"Order", 'Json'>
   readonly totalCents: Prisma.FieldRef<"Order", 'Int'>
+  readonly stockReserved: Prisma.FieldRef<"Order", 'Boolean'>
+  readonly stockReservedUntil: Prisma.FieldRef<"Order", 'DateTime'>
   readonly status: Prisma.FieldRef<"Order", 'OrderStatus'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>

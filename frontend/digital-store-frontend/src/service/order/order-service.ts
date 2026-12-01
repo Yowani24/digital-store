@@ -1,11 +1,16 @@
 import { api } from "@/lib/http";
-import { OrderInterface } from "./order-interface";
+import {
+  FulfillmentMethod,
+  OrderInterface,
+  ShippingAddress,
+} from "./order-interface";
 
 export interface CreateOrderInput {
   productId: string;
   customerName: string;
   customerEmail: string;
-  totalCents: number;
+  fulfillmentMethod: FulfillmentMethod;
+  shippingAddress?: ShippingAddress;
 }
 export async function createOrderFn(
   input: CreateOrderInput,

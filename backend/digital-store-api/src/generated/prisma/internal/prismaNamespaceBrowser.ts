@@ -78,7 +78,13 @@ export const ProductScalarFieldEnum = {
   name: 'name',
   description: 'description',
   priceCents: 'priceCents',
+  productType: 'productType',
   filePath: 'filePath',
+  stock: 'stock',
+  shippingAvailable: 'shippingAvailable',
+  pickupAvailable: 'pickupAvailable',
+  shippingFeeCents: 'shippingFeeCents',
+  pickupInstructions: 'pickupInstructions',
   active: 'active',
   createdAt: 'createdAt'
 } as const
@@ -91,7 +97,11 @@ export const OrderScalarFieldEnum = {
   productId: 'productId',
   customerName: 'customerName',
   customerEmail: 'customerEmail',
+  fulfillmentMethod: 'fulfillmentMethod',
+  shippingAddress: 'shippingAddress',
   totalCents: 'totalCents',
+  stockReserved: 'stockReserved',
+  stockReservedUntil: 'stockReservedUntil',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -139,6 +149,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -153,4 +171,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

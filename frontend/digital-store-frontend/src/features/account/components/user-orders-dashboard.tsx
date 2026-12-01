@@ -28,7 +28,8 @@ const filters: { value: OrderFilter; label: string; count: number }[] = [
   { value: "ALL", label: "Todos", count: 0 },
   { value: "PENDING", label: "Aguardando pagamento", count: 0 },
   { value: "PAID", label: "Pagos", count: 0 },
-  { value: "CANCELED", label: "Cancelados", count: 0 },
+  { value: "CANCELLED", label: "Cancelados", count: 0 },
+  { value: "EXPIRED", label: "Expirados", count: 0 },
   { value: "REFUNDED", label: "Reembolsados", count: 0 },
 ];
 
@@ -36,7 +37,8 @@ const emptyTitles: Record<OrderFilter, string> = {
   ALL: "Você ainda não tem pedidos",
   PENDING: "Nenhum pedido aguardando pagamento",
   PAID: "Nenhum pedido pago",
-  CANCELED: "Nenhum pedido cancelado",
+  CANCELLED: "Nenhum pedido cancelado",
+  EXPIRED: "Nenhum pedido expirado",
   REFUNDED: "Nenhum pedido reembolsado",
 };
 
@@ -188,13 +190,13 @@ export function UserOrdersDashboard() {
                   <Plus aria-hidden="true" className="h-4 w-4" />
                   Novo produto
                 </button>
-                <Link
+                {/* <Link
                   href="/"
                   className="hidden items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800 sm:inline-flex"
                 >
                   Explorar produtos
                   <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </Link>
+                </Link> */}
               </div>
             </header>
 
@@ -258,7 +260,8 @@ export function UserOrdersDashboard() {
                         : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
                   >
-                    {label} <span className="ml-1 text-slate-400">({count})</span>
+                    {label}{" "}
+                    <span className="ml-1 text-slate-400">({count})</span>
                   </button>
                 );
               })}

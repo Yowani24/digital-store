@@ -6,11 +6,14 @@ export const PRODUCT_CATEGORIES = [
   "Cursos",
   "Assets",
   "Acesso digital",
+  "Produtos físicos",
 ] as const;
 
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
 export function getProductCategory(product: ProductInterface): ProductCategory {
+  if (product.productType === "PHYSICAL") return "Produtos físicos";
+
   const content = `${product.name} ${product.description}`.toLowerCase();
 
   if (content.includes("template") || content.includes("planilha")) {
@@ -34,7 +37,9 @@ export function getProductCategory(product: ProductInterface): ProductCategory {
   return "E-books";
 }
 
-export function getProductFormat(filePath: string): string | null {
+export function getProductFormat(filePath: string | null): string | null {
+  if (!filePath) return null;
+
   const extension = filePath.match(/\.([a-z0-9]+)(?:$|[?#])/i)?.[1]?.toLowerCase();
 
   if (!extension) return null;

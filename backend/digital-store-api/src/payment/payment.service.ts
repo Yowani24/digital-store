@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StripeService } from './stripe.service';
 import type Stripe from 'stripe';
 import { OrderStatus, PaymentStatus } from '../generated/prisma/enums';
+import { releaseExpiredStockReservations } from '../order/stock-reservations';
 
 @Injectable()
 export class PaymentService {
@@ -18,6 +19,7 @@ export class PaymentService {
   ) {}
 
   async createCheckout(orderId: string): Promise<{ url: string | null }> {
+    await releaseExpiredStockReservations(this.prisma);
     const order = await this.prisma.order.findUniqueOrThrow({
       where: { id: orderId },
       include: { product: true },
@@ -30,17 +32,32 @@ export class PaymentService {
     console.log('FRONTEND_URL =', process.env.FRONTEND_URL);
     const session = await this.stripe.createCheckoutSession(order);
 
-    await this.prisma.payment.create({
-      data: {
-        orderId: order.id,
-        gateway: 'stripe',
-        gatewayPaymentId: session.id,
-        method: 'card',
-        amountCents: order.totalCents,
-        expiresAt: session.expires_at
-          ? new Date(session.expires_at * 1000)
-          : null,
-      },
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.payment.create({
+        data: {
+          orderId: order.id,
+          gateway: 'stripe',
+          gatewayPaymentId: session.id,
+          method: 'card',
+          amountCents: order.totalCents,
+          expiresAt: session.expires_at
+            ? new Date(session.expires_at * 1000)
+            : null,
+        },
+      });
+
+      if (order.stockReserved && session.expires_at) {
+        await transaction.order.updateMany({
+          where: {
+            id: order.id,
+            status: OrderStatus.PENDING,
+            stockReserved: true,
+          },
+          data: {
+            stockReservedUntil: new Date(session.expires_at * 1000),
+          },
+        });
+      }
     });
 
     return { url: session.url };
@@ -68,6 +85,16 @@ export class PaymentService {
 
     try {
       await this.prisma.$transaction(async (trans) => {
+        const order = await trans.order.findUnique({
+          where: { id: payment.orderId },
+          select: {
+            id: true,
+            productId: true,
+            status: true,
+            stockReserved: true,
+          },
+        });
+
         await trans.paymentEvent.create({
           data: {
             paymentId: payment.id,
@@ -86,8 +113,36 @@ export class PaymentService {
         if (target === PaymentStatus.APPROVED) {
           await trans.order.updateMany({
             where: { id: payment.orderId, status: OrderStatus.PENDING },
-            data: { status: OrderStatus.PAID },
+            data: {
+              status: OrderStatus.PAID,
+              stockReserved: false,
+              stockReservedUntil: null,
+            },
           });
+        } else if (
+          target === PaymentStatus.FAILED ||
+          target === PaymentStatus.CANCELLED ||
+          target === PaymentStatus.EXPIRED
+        ) {
+          const nextOrderStatus =
+            target === PaymentStatus.EXPIRED
+              ? OrderStatus.EXPIRED
+              : OrderStatus.CANCELLED;
+          const updated = await trans.order.updateMany({
+            where: { id: payment.orderId, status: OrderStatus.PENDING },
+            data: {
+              status: nextOrderStatus,
+              stockReserved: false,
+              stockReservedUntil: null,
+            },
+          });
+
+          if (updated.count === 1 && order?.stockReserved) {
+            await trans.product.update({
+              where: { id: order.productId },
+              data: { stock: { increment: 1 } },
+            });
+          }
         }
       });
     } catch (error) {
