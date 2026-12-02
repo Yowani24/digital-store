@@ -15,10 +15,7 @@ import {
 } from "lucide-react";
 import { ProductInterface } from "@/service/product/product-interface";
 import Link from "next/link";
-import {
-  getPaidSalesCount,
-  getProductCategory,
-} from "../product-presentation";
+import { getPaidSalesCount, getProductCategory } from "../product-presentation";
 
 export interface ProductCardProps {
   product: ProductInterface;
@@ -80,20 +77,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       href={`/product/${product.id}`}
       className={`group block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md ${className}`}
     >
-      <article
-        className="flex h-full flex-col"
-      >
+      <article className="flex h-full flex-col">
         <div
           className={`relative flex aspect-square items-center justify-center bg-linear-to-br ${gradient}`}
         >
           {product.images?.[0] ? (
-            <Image
-              src={product.images[0]}
-              alt={product.name}
-              fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover"
-            />
+            <div className="absolute inset-3 sm:inset-5">
+              <Image
+                src={product.images[0]}
+                alt={product.name}
+                fill
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                className="rounded-lg object-contain"
+              />
+            </div>
           ) : (
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-md transition-transform group-hover:scale-105 sm:h-16 sm:w-16 sm:rounded-2xl">
               <CategoryIcon
