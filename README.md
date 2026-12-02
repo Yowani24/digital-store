@@ -1,10 +1,10 @@
 # DigitalStore
 
-Loja de produtos digitais (e-books, templates, planilhas) com pagamento online. Projeto do desafio técnico de Desenvolvedor.
+Loja de produtos digitais e físicos (e-books, templates, planilhas e produtos com estoque) com pagamento online. Projeto do desafio técnico de Desenvolvedor.
 
 ## Objetivo
 
-Permitir que o usuário veja os produtos, faça um pedido e pague por um checkout hospedado, com o status do fluxo exibido na tela. O foco é mostrar uma aplicação simples, funcional e bem organizada, com front-end, API, banco de dados e integração com um gateway de pagamento.
+Permitir que o usuário veja produtos digitais e físicos, faça um pedido e pague por um checkout hospedado, com o status do fluxo exibido na tela. O foco é mostrar uma aplicação simples, funcional e bem organizada, com front-end, API, banco de dados e integração com um gateway de pagamento.
 
 ## Tecnologias
 
@@ -57,6 +57,10 @@ Os valores reais nunca vão para o repositório. Use os arquivos `.env.example` 
 | `WEB_ORIGIN`            | URL(s) do front-end liberada(s) no CORS, separadas por vírgula; em desenvolvimento, `http://localhost:3000` também é permitido         |
 | `STRIPE_SECRET_KEY`     | Chave secreta do Stripe (modo de teste)                                                                                                |
 | `STRIPE_WEBHOOK_SECRET` | Segredo de assinatura do webhook do Stripe                                                                                             |
+| `SUPABASE_URL`          | URL do projeto Supabase que hospeda o bucket de imagens                                                                                |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave `service_role` do Supabase; mantenha somente na API e nunca exponha ao front-end                                           |
+
+Crie no Supabase Storage o bucket público `digital-store-products-images` para que as imagens dos produtos possam ser exibidas na loja. A API usa a chave `service_role` somente para enviar e remover arquivos.
 
 **Front-end** (`frontend/digital-store-frontend/.env.local`)
 
@@ -83,6 +87,7 @@ As chaves do Stripe ficam apenas nas variáveis de ambiente da API.
 - Listagem de produtos com busca
 - Página de detalhes do produto
 - Cadastro e exclusão de produtos, com validação do formulário
+- Upload opcional de até 10 imagens por produto para o bucket público `digital-store-products-images` (máximo de 5 MB por imagem)
 - Criação de pedido a partir do produto
 - Início do pagamento com redirecionamento ao checkout
 - Etapas do fluxo guardadas na URL (`?step=`)

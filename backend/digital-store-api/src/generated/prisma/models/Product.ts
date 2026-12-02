@@ -82,6 +82,7 @@ export type ProductCountAggregateOutputType = {
   pickupAvailable: number
   shippingFeeCents: number
   pickupInstructions: number
+  images: number
   active: number
   createdAt: number
   _all: number
@@ -144,6 +145,7 @@ export type ProductCountAggregateInputType = {
   pickupAvailable?: true
   shippingFeeCents?: true
   pickupInstructions?: true
+  images?: true
   active?: true
   createdAt?: true
   _all?: true
@@ -247,6 +249,7 @@ export type ProductGroupByOutputType = {
   pickupAvailable: boolean
   shippingFeeCents: number | null
   pickupInstructions: string | null
+  images: string[]
   active: boolean
   createdAt: Date
   _count: ProductCountAggregateOutputType | null
@@ -286,6 +289,7 @@ export type ProductWhereInput = {
   pickupAvailable?: Prisma.BoolFilter<"Product"> | boolean
   shippingFeeCents?: Prisma.IntNullableFilter<"Product"> | number | null
   pickupInstructions?: Prisma.StringNullableFilter<"Product"> | string | null
+  images?: Prisma.StringNullableListFilter<"Product">
   active?: Prisma.BoolFilter<"Product"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   orders?: Prisma.OrderListRelationFilter
@@ -303,6 +307,7 @@ export type ProductOrderByWithRelationInput = {
   pickupAvailable?: Prisma.SortOrder
   shippingFeeCents?: Prisma.SortOrderInput | Prisma.SortOrder
   pickupInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  images?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   orders?: Prisma.OrderOrderByRelationAggregateInput
@@ -323,6 +328,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   pickupAvailable?: Prisma.BoolFilter<"Product"> | boolean
   shippingFeeCents?: Prisma.IntNullableFilter<"Product"> | number | null
   pickupInstructions?: Prisma.StringNullableFilter<"Product"> | string | null
+  images?: Prisma.StringNullableListFilter<"Product">
   active?: Prisma.BoolFilter<"Product"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   orders?: Prisma.OrderListRelationFilter
@@ -340,6 +346,7 @@ export type ProductOrderByWithAggregationInput = {
   pickupAvailable?: Prisma.SortOrder
   shippingFeeCents?: Prisma.SortOrderInput | Prisma.SortOrder
   pickupInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  images?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ProductCountOrderByAggregateInput
@@ -364,6 +371,7 @@ export type ProductScalarWhereWithAggregatesInput = {
   pickupAvailable?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   shippingFeeCents?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   pickupInstructions?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  images?: Prisma.StringNullableListFilter<"Product">
   active?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
 }
@@ -380,6 +388,7 @@ export type ProductCreateInput = {
   pickupAvailable?: boolean
   shippingFeeCents?: number | null
   pickupInstructions?: string | null
+  images?: Prisma.ProductCreateimagesInput | string[]
   active?: boolean
   createdAt?: Date | string
   orders?: Prisma.OrderCreateNestedManyWithoutProductInput
@@ -397,6 +406,7 @@ export type ProductUncheckedCreateInput = {
   pickupAvailable?: boolean
   shippingFeeCents?: number | null
   pickupInstructions?: string | null
+  images?: Prisma.ProductCreateimagesInput | string[]
   active?: boolean
   createdAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutProductInput
@@ -414,6 +424,7 @@ export type ProductUpdateInput = {
   pickupAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shippingFeeCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pickupInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.ProductUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUpdateManyWithoutProductNestedInput
@@ -431,6 +442,7 @@ export type ProductUncheckedUpdateInput = {
   pickupAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shippingFeeCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pickupInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.ProductUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutProductNestedInput
@@ -448,6 +460,7 @@ export type ProductCreateManyInput = {
   pickupAvailable?: boolean
   shippingFeeCents?: number | null
   pickupInstructions?: string | null
+  images?: Prisma.ProductCreateimagesInput | string[]
   active?: boolean
   createdAt?: Date | string
 }
@@ -464,6 +477,7 @@ export type ProductUpdateManyMutationInput = {
   pickupAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shippingFeeCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pickupInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.ProductUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -480,8 +494,17 @@ export type ProductUncheckedUpdateManyInput = {
   pickupAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shippingFeeCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pickupInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.ProductUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type ProductCountOrderByAggregateInput = {
@@ -496,6 +519,7 @@ export type ProductCountOrderByAggregateInput = {
   pickupAvailable?: Prisma.SortOrder
   shippingFeeCents?: Prisma.SortOrder
   pickupInstructions?: Prisma.SortOrder
+  images?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -549,6 +573,10 @@ export type ProductScalarRelationFilter = {
   isNot?: Prisma.ProductWhereInput
 }
 
+export type ProductCreateimagesInput = {
+  set: string[]
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -581,6 +609,11 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type ProductUpdateimagesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
 }
@@ -611,6 +644,7 @@ export type ProductCreateWithoutOrdersInput = {
   pickupAvailable?: boolean
   shippingFeeCents?: number | null
   pickupInstructions?: string | null
+  images?: Prisma.ProductCreateimagesInput | string[]
   active?: boolean
   createdAt?: Date | string
 }
@@ -627,6 +661,7 @@ export type ProductUncheckedCreateWithoutOrdersInput = {
   pickupAvailable?: boolean
   shippingFeeCents?: number | null
   pickupInstructions?: string | null
+  images?: Prisma.ProductCreateimagesInput | string[]
   active?: boolean
   createdAt?: Date | string
 }
@@ -659,6 +694,7 @@ export type ProductUpdateWithoutOrdersInput = {
   pickupAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shippingFeeCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pickupInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.ProductUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,6 +711,7 @@ export type ProductUncheckedUpdateWithoutOrdersInput = {
   pickupAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   shippingFeeCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pickupInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  images?: Prisma.ProductUpdateimagesInput | string[]
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -722,6 +759,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   pickupAvailable?: boolean
   shippingFeeCents?: boolean
   pickupInstructions?: boolean
+  images?: boolean
   active?: boolean
   createdAt?: boolean
   orders?: boolean | Prisma.Product$ordersArgs<ExtArgs>
@@ -740,6 +778,7 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   pickupAvailable?: boolean
   shippingFeeCents?: boolean
   pickupInstructions?: boolean
+  images?: boolean
   active?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["product"]>
@@ -756,6 +795,7 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   pickupAvailable?: boolean
   shippingFeeCents?: boolean
   pickupInstructions?: boolean
+  images?: boolean
   active?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["product"]>
@@ -772,11 +812,12 @@ export type ProductSelectScalar = {
   pickupAvailable?: boolean
   shippingFeeCents?: boolean
   pickupInstructions?: boolean
+  images?: boolean
   active?: boolean
   createdAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "priceCents" | "productType" | "filePath" | "stock" | "shippingAvailable" | "pickupAvailable" | "shippingFeeCents" | "pickupInstructions" | "active" | "createdAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "priceCents" | "productType" | "filePath" | "stock" | "shippingAvailable" | "pickupAvailable" | "shippingFeeCents" | "pickupInstructions" | "images" | "active" | "createdAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orders?: boolean | Prisma.Product$ordersArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
@@ -801,6 +842,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     pickupAvailable: boolean
     shippingFeeCents: number | null
     pickupInstructions: string | null
+    images: string[]
     active: boolean
     createdAt: Date
   }, ExtArgs["result"]["product"]>
@@ -1238,6 +1280,7 @@ export interface ProductFieldRefs {
   readonly pickupAvailable: Prisma.FieldRef<"Product", 'Boolean'>
   readonly shippingFeeCents: Prisma.FieldRef<"Product", 'Int'>
   readonly pickupInstructions: Prisma.FieldRef<"Product", 'String'>
+  readonly images: Prisma.FieldRef<"Product", 'String[]'>
   readonly active: Prisma.FieldRef<"Product", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>
 }

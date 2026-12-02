@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import {
   BookOpen,
   CreditCard,
@@ -85,12 +86,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         <div
           className={`relative flex aspect-square items-center justify-center bg-linear-to-br ${gradient}`}
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-md transition-transform group-hover:scale-105 sm:h-16 sm:w-16 sm:rounded-2xl">
-            <CategoryIcon
-              aria-hidden="true"
-              className={`h-6 w-6 sm:h-8 sm:w-8 ${accent}`}
+          {product.images?.[0] ? (
+            <Image
+              src={product.images[0]}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover"
             />
-          </div>
+          ) : (
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-md transition-transform group-hover:scale-105 sm:h-16 sm:w-16 sm:rounded-2xl">
+              <CategoryIcon
+                aria-hidden="true"
+                className={`h-6 w-6 sm:h-8 sm:w-8 ${accent}`}
+              />
+            </div>
+          )}
           {totalSoldOrders > 0 && (
             <span className="absolute left-3 top-3 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700 sm:left-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-xs">
               {totalSoldOrders === 1 ? "1 venda" : `${totalSoldOrders} vendas`}

@@ -15,6 +15,7 @@ export interface ProductInterface {
   pickupAvailable: boolean;
   shippingFeeCents: number | null;
   pickupInstructions: string | null;
+  images: string[];
   orders?: Pick<OrderInterface, "id" | "status">[];
   createdAt: string;
 }

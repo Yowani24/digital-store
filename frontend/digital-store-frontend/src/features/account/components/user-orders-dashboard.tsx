@@ -240,7 +240,7 @@ export function UserOrdersDashboard() {
             <div
               role="tablist"
               aria-label="Filtrar pedidos por status"
-              className="-mx-1 mb-0 flex gap-1 overflow-x-auto border-b border-slate-200 px-1"
+              className="scrollBarStyles -mx-1 mb-0 flex gap-1 overflow-x-auto border-b border-slate-200 px-1"
             >
               {filters.map(({ value, label, count }) => {
                 const isActive = activeFilter === value;

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { notFound, useParams, useRouter } from "next/navigation";
 import {
   useMutation,
@@ -240,6 +241,73 @@ const PaymentSuccessView: React.FC = () => (
     </p>
   </div>
 );
+
+const ProductGallery: React.FC<{
+  product: ProductInterface;
+  salesCount: number;
+}> = ({ product, salesCount }) => {
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const images = product.images ?? [];
+  const activeImage = images[activeImageIndex];
+
+  return (
+    <div className="space-y-3">
+      <div className="relative flex h-[340px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-violet-100 via-indigo-50 to-cyan-100 xl:h-[440px]">
+        {activeImage ? (
+          <Image
+            src={activeImage}
+            alt={`${product.name} - imagem ${activeImageIndex + 1}`}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-lg">
+            <Box aria-hidden="true" className="h-14 w-14 text-indigo-500" />
+          </div>
+        )}
+
+        {salesCount > 0 && (
+          <span className="absolute left-5 top-5 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
+            {salesCount} {salesCount === 1 ? "venda" : "vendas"}
+          </span>
+        )}
+        <span className="absolute bottom-5 left-5 z-10 rounded-full border border-white/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600">
+          {product.productType === "PHYSICAL"
+            ? "Produto físico"
+            : "Produto digital"}
+        </span>
+      </div>
+
+      {images.length > 1 && (
+        <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
+          {images.map((image, index) => (
+            <button
+              key={`${image}-${index}`}
+              type="button"
+              onClick={() => setActiveImageIndex(index)}
+              aria-label={`Ver imagem ${index + 1} de ${product.name}`}
+              aria-pressed={activeImageIndex === index}
+              className={`relative aspect-square overflow-hidden rounded-lg border-2 ${
+                activeImageIndex === index
+                  ? "border-indigo-600"
+                  : "border-transparent"
+              }`}
+            >
+              <Image
+                src={image}
+                alt=""
+                fill
+                sizes="80px"
+                className="object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /* --------------------------- Visão: detalhes do produto -------------------- */
 
@@ -754,21 +822,11 @@ export const ProductDetail: React.FC = () => {
       {isDetailsView ? (
         <div className="space-y-10">
           <section className="grid items-start gap-8 md:grid-cols-2">
-            <div className="relative flex h-[340px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-linear-to-br from-violet-100 via-indigo-50 to-cyan-100 xl:h-[440px]">
-              {salesCount > 0 && (
-                <span className="absolute left-5 top-5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm">
-                  {salesCount} {salesCount === 1 ? "venda" : "vendas"}
-                </span>
-              )}
-              <div className="flex h-28 w-28 items-center justify-center rounded-3xl bg-white shadow-lg">
-                <Box aria-hidden="true" className="h-14 w-14 text-indigo-500" />
-              </div>
-              <span className="absolute bottom-5 left-5 rounded-full border border-white/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600">
-                {product.productType === "PHYSICAL"
-                  ? "Produto físico"
-                  : "Produto digital"}
-              </span>
-            </div>
+            <ProductGallery
+              key={product.id}
+              product={product}
+              salesCount={salesCount}
+            />
 
             <div className="min-w-0 py-1">{renderContent()}</div>
           </section>

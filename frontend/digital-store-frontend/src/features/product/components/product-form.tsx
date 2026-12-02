@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import Image from "next/image";
+import React, { useEffect, useState } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,6 +15,8 @@ import {
   MapPin,
   Package,
   Truck,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { CustomInput } from "@/components/ui/custom-input";
 import { CustomTextarea } from "@/components/ui/custom-textarea";
@@ -32,6 +35,7 @@ export interface ProductFormPayload {
   shippingFeeCents: number | null;
   pickupInstructions: string | null;
   active: boolean;
+  images: File[];
 }
 
 export interface CreateProductFormProps {
@@ -69,6 +73,14 @@ const INITIAL_VALUES: ProductFormValues = {
 };
 
 const MAX_PRICE_CENTS = 2_147_483_647;
+const MAX_PRODUCT_IMAGES = 10;
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
 
 const SAFE_RELATIVE_PATH = /^(?!\/)(?!.*\.\.)[\w\-./]+$/;
 
@@ -93,10 +105,11 @@ const parsePriceCents = (value: string): number => {
   return Number.isSafeInteger(cents) ? cents : Number.NaN;
 };
 
-const PricePreview: React.FC<{ control: Control<ProductFormValues> }> = ({
-  control,
-}) => {
-  const value = useWatch({ control, name: "priceCents" }) ?? "";
+const CurrencyPreview: React.FC<{
+  control: Control<ProductFormValues>;
+  name: "priceCents" | "shippingFeeCents";
+}> = ({ control, name }) => {
+  const value = useWatch({ control, name }) ?? "";
   const cents = parsePriceCents(value);
 
   return (
@@ -106,6 +119,49 @@ const PricePreview: React.FC<{ control: Control<ProductFormValues> }> = ({
     >
       {formatBRL(Number.isFinite(cents) ? cents : 0)}
     </span>
+  );
+};
+
+const ProductImagePreview: React.FC<{
+  file: File;
+  onRemove: () => void;
+}> = ({ file, onRemove }) => {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    const frame = requestAnimationFrame(() => setPreviewUrl(url));
+    return () => {
+      cancelAnimationFrame(frame);
+      URL.revokeObjectURL(url);
+    };
+  }, [file]);
+
+  return (
+    <div className="min-w-0">
+      <div className="relative aspect-square overflow-hidden rounded-lg border border-white/10 bg-slate-900">
+        {previewUrl && (
+          <Image
+            src={previewUrl}
+            alt={file.name}
+            fill
+            unoptimized
+            className="object-cover"
+          />
+        )}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remover imagem ${file.name}`}
+          className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/75 text-white transition-colors hover:bg-rose-600"
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
+      </div>
+      <p className="mt-1 truncate text-xs text-slate-400" title={file.name}>
+        {file.name}
+      </p>
+    </div>
   );
 };
 
@@ -129,6 +185,8 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
   onSuccess,
 }) => {
   const queryClient = useQueryClient();
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   const {
     register,
@@ -153,11 +211,39 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
         await queryClient.invalidateQueries({ queryKey: invalidateQueryKey });
       }
       reset();
+      setSelectedImages([]);
+      setImageError(null);
       onSuccess?.(variables);
     },
   });
 
   const { isPending, isSuccess, isError, error } = createProductMutation;
+
+  const handleImageSelection = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const newImages = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = "";
+    if (newImages.length === 0) return;
+
+    if (selectedImages.length + newImages.length > MAX_PRODUCT_IMAGES) {
+      setImageError(`Você pode selecionar até ${MAX_PRODUCT_IMAGES} imagens.`);
+      return;
+    }
+
+    if (newImages.some((image) => !ACCEPTED_IMAGE_TYPES.has(image.type))) {
+      setImageError("Use imagens JPEG, PNG, WebP ou AVIF.");
+      return;
+    }
+
+    if (newImages.some((image) => image.size > MAX_IMAGE_SIZE_BYTES)) {
+      setImageError("Cada imagem deve ter no máximo 5 MB.");
+      return;
+    }
+
+    setSelectedImages((current) => [...current, ...newImages]);
+    setImageError(null);
+  };
 
   const onSubmit = (data: ProductFormValues) => {
     const isPhysical = data.productType === "PHYSICAL";
@@ -179,6 +265,7 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
           ? data.pickupInstructions.trim()
           : null,
       active: data.active,
+      images: selectedImages,
     };
 
     createProductMutation.mutate(payload);
@@ -261,11 +348,63 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
           })}
         />
 
+        <section className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-slate-100">
+              Imagens do produto <span className="font-normal text-slate-400">(opcional)</span>
+            </p>
+            <span className="shrink-0 text-xs tabular-nums text-slate-400">
+              {selectedImages.length}/{MAX_PRODUCT_IMAGES}
+            </span>
+          </div>
+          <label
+            htmlFor="product-images"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-white/20 px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-indigo-400 hover:bg-white/5"
+          >
+            <ImagePlus aria-hidden="true" className="h-4 w-4 text-indigo-300" />
+            Selecionar imagens
+          </label>
+          <input
+            id="product-images"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            multiple
+            onChange={handleImageSelection}
+            className="sr-only"
+            aria-describedby="product-images-hint"
+          />
+          <p id="product-images-hint" className="text-xs text-slate-400">
+            JPEG, PNG, WebP ou AVIF. Até 10 imagens, com no máximo 5 MB cada.
+          </p>
+          {imageError && (
+            <p role="alert" className="text-xs font-medium text-rose-300">
+              {imageError}
+            </p>
+          )}
+          {selectedImages.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {selectedImages.map((file, index) => (
+                <ProductImagePreview
+                  key={`${file.name}-${file.lastModified}-${index}`}
+                  file={file}
+                  onRemove={() =>
+                    setSelectedImages((current) =>
+                      current.filter((_, imageIndex) => imageIndex !== index),
+                    )
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
         <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
           <CustomInput
             label="Preço"
             icon={<Coins aria-hidden="true" className="h-4 w-4 text-cyan-400" />}
-            labelAddon={<PricePreview control={control} />}
+            labelAddon={
+              <CurrencyPreview control={control} name="priceCents" />
+            }
             type="number"
             inputMode="numeric"
             min={0}
@@ -391,6 +530,12 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
             {shippingAvailable && (
               <CustomInput
                 label="Frete (em centavos)"
+                labelAddon={
+                  <CurrencyPreview
+                    control={control}
+                    name="shippingFeeCents"
+                  />
+                }
                 icon={
                   <Truck
                     aria-hidden="true"

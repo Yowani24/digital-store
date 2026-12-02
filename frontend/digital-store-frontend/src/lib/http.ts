@@ -11,10 +11,15 @@ export class HttpError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
+
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
-      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(init.body && !isFormData
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...init.headers,
     },
   });
@@ -44,6 +49,8 @@ export const api = {
   get: <T>(path: string, init?: RequestInit) =>
     request<T>(path, { ...init, method: "GET" }),
   post: withBody("POST"),
+  postFormData: <T>(path: string, body: FormData, init: RequestInit = {}) =>
+    request<T>(path, { ...init, method: "POST", body }),
   put: withBody("PUT"),
   patch: withBody("PATCH"),
   delete: <T>(path: string, init?: RequestInit) =>

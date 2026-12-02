@@ -13,12 +13,22 @@ export interface CreateProductInput {
   shippingFeeCents: number | null;
   pickupInstructions: string | null;
   active: boolean;
+  images: File[];
 }
 
 export async function createProduct(
   input: CreateProductInput,
 ): Promise<ProductInterface> {
-  return await api.post<ProductInterface>("/product", input);
+  const body = new FormData();
+
+  for (const [key, value] of Object.entries(input)) {
+    if (key !== "images" && value !== null && value !== undefined) {
+      body.append(key, String(value));
+    }
+  }
+  input.images.forEach((image) => body.append("images", image, image.name));
+
+  return await api.postFormData<ProductInterface>("/product", body);
 }
 
 export async function getProducts(): Promise<ProductInterface[]> {

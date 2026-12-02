@@ -185,7 +185,7 @@ const ModalDialog: React.FC<CustomModalProps> = ({
           </header>
 
           <div
-            className={`relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${
+            className={`scrollBarStyles relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain ${
               isBottomSheet ? "p-0" : "p-4 sm:p-5"
             }`}
           >

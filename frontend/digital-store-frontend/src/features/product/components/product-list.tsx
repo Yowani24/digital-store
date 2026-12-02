@@ -398,7 +398,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
 
             {activeChips.length > 0 && (
               <div className="mt-3 flex min-w-0 items-center gap-2 lg:hidden">
-                <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1">
+                <div className="scrollBarStyles flex min-w-0 flex-1 gap-2 overflow-x-auto py-1">
                   {activeChips.map(({ key, label, onRemove }) => (
                     <ActiveFilterChip
                       key={key}

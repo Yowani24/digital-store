@@ -13,6 +13,7 @@ export class Product {
   pickupAvailable: boolean;
   shippingFeeCents: number | null;
   pickupInstructions: string | null;
+  images: string[];
   active: boolean;
   createdAt: Date;
 

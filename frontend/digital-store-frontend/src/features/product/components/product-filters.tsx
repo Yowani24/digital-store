@@ -209,7 +209,7 @@ export function ProductFilterControls({
             );
           })}
         </div>
-        <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 lg:hidden">
+        <div className="scrollBarStyles flex flex-nowrap gap-2 overflow-x-auto pb-1 lg:hidden">
           {PRODUCT_CATEGORIES.map((category) => {
             const selected = selectedCategories.includes(category);
 

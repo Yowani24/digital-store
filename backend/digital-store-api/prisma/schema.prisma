@@ -47,6 +47,7 @@ model Product {
   pickupAvailable    Boolean     @default(false)
   shippingFeeCents   Int?
   pickupInstructions String?
+  images             String[]    @default([])
   active             Boolean     @default(true)
   createdAt          DateTime    @default(now())
   orders             Order[]

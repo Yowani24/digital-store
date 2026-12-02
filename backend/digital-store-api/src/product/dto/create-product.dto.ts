@@ -1,3 +1,4 @@
+import { Transform, type TransformFnParams, Type } from 'class-transformer';
 import {
   IsBoolean,
   IsDefined,
@@ -12,6 +13,12 @@ import {
 } from 'class-validator';
 import { ProductType } from '../../generated/prisma/enums';
 
+const transformBoolean = ({ value }: TransformFnParams): unknown => {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return value;
+};
+
 export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
@@ -21,6 +28,7 @@ export class CreateProductDto {
   @IsNotEmpty()
   description: string;
 
+  @Type(() => Number)
   @IsInt()
   @Min(0)
   @Max(2_147_483_647)
@@ -35,6 +43,7 @@ export class CreateProductDto {
   @IsEnum(ProductType)
   productType?: ProductType;
 
+  @Type(() => Number)
   @ValidateIf((product) => product.productType === ProductType.PHYSICAL)
   @IsDefined()
   @IsInt()
@@ -42,16 +51,19 @@ export class CreateProductDto {
   @Max(2_147_483_647)
   stock?: number;
 
+  @Transform(transformBoolean)
   @ValidateIf((product) => product.productType === ProductType.PHYSICAL)
   @IsDefined()
   @IsBoolean()
   shippingAvailable?: boolean;
 
+  @Transform(transformBoolean)
   @ValidateIf((product) => product.productType === ProductType.PHYSICAL)
   @IsDefined()
   @IsBoolean()
   pickupAvailable?: boolean;
 
+  @Type(() => Number)
   @ValidateIf(
     (product) =>
       product.productType === ProductType.PHYSICAL && product.shippingAvailable,
@@ -71,6 +83,7 @@ export class CreateProductDto {
   @IsNotEmpty()
   pickupInstructions?: string;
 
+  @Transform(transformBoolean)
   @IsOptional()
   @IsBoolean()
   active?: boolean;
