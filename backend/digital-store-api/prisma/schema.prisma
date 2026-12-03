@@ -35,8 +35,40 @@ enum FulfillmentMethod {
   PICKUP
 }
 
+enum StoreStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum AdditionalStoreRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum StoreChangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UserRole {
+  USUARIO
+  ADMIN
+}
+
 model Product {
   id                 String      @id @default(cuid())
+  sellerId           String
+  seller             User        @relation("ProductSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  storeId            String
+  store              Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  categoryId         String
+  category           Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   name               String
   description        String
   priceCents         Int
@@ -51,12 +83,19 @@ model Product {
   active             Boolean     @default(true)
   createdAt          DateTime    @default(now())
   orders             Order[]
+  reviews            Review[]
+
+  @@index([sellerId])
+  @@index([storeId, active])
+  @@index([categoryId])
 }
 
 model Order {
   id                 String            @id @default(cuid())
   productId          String
   product            Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId             String
+  user               User              @relation(fields: [userId], references: [id], onDelete: Restrict)
   customerName       String
   customerEmail      String
   fulfillmentMethod  FulfillmentMethod @default(DIGITAL)
@@ -71,6 +110,135 @@ model Order {
 
   @@index([customerEmail])
   @@index([productId])
+  @@index([userId])
+}
+
+model User {
+  id                      String                   @id @default(cuid())
+  authId                  String?                  @unique @db.Uuid
+  name                    String
+  email                   String                   @unique
+  emailConfirmedAt        DateTime?
+  role                    UserRole                 @default(USUARIO)
+  avatarUrl               String?
+  providers               String[]                 @default([])
+  shippingAddressEncrypted String?
+  activeStoreId           String?                  @unique
+  activeStore             Store?                   @relation("ActiveStore", fields: [activeStoreId], references: [id], onDelete: SetNull)
+  createdAt               DateTime                 @default(now())
+  products                Product[]                @relation("ProductSeller")
+  orders                  Order[]
+  reviews                 Review[]
+  stores                  Store[]                  @relation("StoreOwner")
+  additionalStoreRequests AdditionalStoreRequest[]
+  updatedAt               DateTime                 @updatedAt
+}
+
+model Store {
+  id                String               @id @default(cuid())
+  ownerId           String
+  owner             User                 @relation("StoreOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  activeForUser     User?                @relation("ActiveStore")
+  name              String
+  normalizedName    String               @unique
+  slug              String               @unique
+  description       String?
+  legalName         String
+  documentHash      String               @unique
+  documentEncrypted String
+  addressEncrypted  String
+  payoutEncrypted   String
+  status            StoreStatus          @default(DRAFT)
+  isActive          Boolean              @default(false)
+  rejectionReason   String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+  approvedAt        DateTime?
+  suspendedAt       DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  products          Product[]
+  auditEntries      StoreAudit[]
+  slugHistory       StoreSlugHistory[]
+  changeRequests    StoreChangeRequest[]
+
+  @@index([ownerId, status])
+  @@index([status, isActive])
+}
+
+model AdditionalStoreRequest {
+  id           String                       @id @default(cuid())
+  userId       String
+  user         User                         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status       AdditionalStoreRequestStatus @default(PENDING)
+  reason       String
+  reviewReason String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  expiresAt    DateTime?
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
+
+  @@index([userId, status])
+}
+
+model StoreChangeRequest {
+  id               String            @id @default(cuid())
+  storeId          String
+  store            Store             @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  requestedById    String
+  encryptedChanges String
+  status           StoreChangeStatus @default(PENDING)
+  reviewReason     String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime          @default(now())
+
+  @@index([storeId, status])
+}
+
+model StoreAudit {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  actorId   String
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+model StoreSlugHistory {
+  id        String   @id @default(cuid())
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([storeId, createdAt])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  createdAt   DateTime  @default(now())
+  products    Product[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([productId, rating])
 }
 
 model Payment {

@@ -1,5 +1,13 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { FulfillmentMethod, ProductType } from '../generated/prisma/enums';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  FulfillmentMethod,
+  ProductType,
+  StoreStatus,
+} from '../generated/prisma/enums';
 import type { Prisma } from '../generated/prisma/client';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
@@ -13,17 +21,26 @@ import {
 export class OrderService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateOrderDto) {
+  async create(dto: CreateOrderDto, userId: string) {
     await releaseExpiredStockReservations(this.prisma);
 
     return this.prisma.$transaction(async (transaction) => {
       const product = await transaction.product.findUnique({
-        where: { id: dto.productId },
+        where: {
+          id: dto.productId,
+          active: true,
+          store: { status: StoreStatus.APPROVED, isActive: true },
+        },
       });
 
-      if (!product || !product.active) {
+      if (!product) {
         throw new BadRequestException('Product not available');
       }
+      const user = await transaction.user.findUnique({
+        where: { id: userId },
+        select: { id: true, name: true, email: true },
+      });
+      if (!user) throw new NotFoundException('User not found');
 
       let fulfillmentMethod: FulfillmentMethod;
       let shippingFeeCents = 0;
@@ -106,8 +123,9 @@ export class OrderService {
       return transaction.order.create({
         data: {
           productId: product.id,
-          customerName: dto.customerName.trim(),
-          customerEmail: dto.customerEmail.trim(),
+          userId: user.id,
+          customerName: user.name,
+          customerEmail: user.email,
           fulfillmentMethod,
           ...(shippingAddress ? { shippingAddress } : {}),
           totalCents,
@@ -120,8 +138,9 @@ export class OrderService {
     });
   }
 
-  findAll() {
+  findAll(userId: string) {
     return this.prisma.order.findMany({
+      where: { userId },
       select: {
         id: true,
         productId: true,
@@ -133,6 +152,7 @@ export class OrderService {
         createdAt: true,
         updatedAt: true,
         product: true,
+        user: { select: { id: true, name: true, email: true } },
         payments: {
           select: {
             status: true,
@@ -142,22 +162,32 @@ export class OrderService {
     });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} order`;
+  async findOne(id: string, userId: string) {
+    const order = await this.prisma.order.findFirst({
+      where: { id, userId },
+      include: { product: true, payments: { select: { status: true } } },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    return order;
   }
 
-  update(id: number, updateOrderDto: UpdateOrderDto) {
-    return `This action updates a #${id} order`;
+  async update(id: string, _updateOrderDto: UpdateOrderDto, userId: string) {
+    const order = await this.prisma.order.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!order) throw new NotFoundException('Order not found');
+    return `This action updates order ${order.id}`;
   }
 
-  remove(id: string) {
+  remove(id: string, userId: string) {
     return this.prisma.$transaction(async (transaction) => {
-      const order = await transaction.order.findUnique({
-        where: { id },
+      const order = await transaction.order.findFirst({
+        where: { id, userId },
         select: { productId: true, stockReserved: true },
       });
 
-      if (!order) throw new BadRequestException('Order not found');
+      if (!order) throw new NotFoundException('Order not found');
 
       if (order.stockReserved) {
         await transaction.product.update({

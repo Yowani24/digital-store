@@ -57,6 +57,76 @@ $ yarn run test:e2e
 $ yarn run test:cov
 ```
 
+## Store API
+
+Authentication uses Supabase Auth. Nest globally verifies Supabase access-token
+signatures and claims, checks the verified account with Supabase, and syncs a
+local profile by `authId`. Public catalog/store routes and the Stripe webhook
+are explicitly public; buyer, seller, and administrator routes require a
+bearer token. Admin routes require the local `ADMIN` role. See the repository
+root's `AUTHENTICATION.md` for setup and manual provider configuration.
+
+### Accounts, stores, and products
+
+- `GET /api/v1/me` returns the authenticated local profile.
+- `POST /categories` creates a category with `name` and optional `description`;
+  `GET /categories` lists categories.
+- `POST /stores` creates a store draft. It requires `name`, `legalName`, a
+  valid CPF/CNPJ, Brazilian address, and payout details. Legal documents,
+  address, and payout details are encrypted at rest; they are not returned by
+  owner or public store serializers. The active customer delivery address is
+  also encrypted and managed through `GET/PUT /user/shipping-address`. Set
+  `STORE_DATA_ENCRYPTION_KEY` to a
+  base64-encoded 32-byte key before creating store drafts. Preserve and back up
+  this key securely; losing it makes the encrypted details unrecoverable.
+  Generate a key with
+  `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
+- `GET /stores/mine` lists the authenticated user's stores.
+- `PATCH /stores/:id` updates a draft or rejected store. `POST
+/stores/:id/submit` sends it for manual review.
+- `POST /stores/:id/activate` selects an approved store as active; activating
+  another store deactivates the previously selected store. `POST
+/stores/:id/deactivate` deactivates it.
+- `POST /stores/:id/changes` submits post-approval changes for administrator
+  review. The proposed data remains encrypted until an administrator reads or
+  reviews it.
+- `POST /stores/additional-requests` requests permission for another store.
+  `GET /stores/additional-requests` shows its status and review reason. Admin
+  approval grants a 30-day window; a user may own at most three stores.
+- `GET /stores/public/:slug` and `GET /stores/public/:slug/products` return
+  only approved, active stores and their active products.
+- Seller endpoints are `GET /stores/:id/products`, `/orders`, `/summary`, and
+  `/audit`, and `/change-requests`; the authenticated identity must own the
+  store. Order details are scoped to that store.
+- Admin review queues are available at `GET /stores/admin/review-queue`,
+  `/additional-store-requests`, and `/change-requests`. Store decisions use
+  `POST /stores/admin/:id/approve`, `/reject`, `/suspend`, and `/reinstate`.
+  Additional-store and post-approval change requests have their own
+  `/approve` and `/reject` endpoints under `/stores/admin/...`.
+  `GET /stores/admin/:id` and `GET /stores/admin/change-requests/:id` expose
+  confidential onboarding/proposed-change details only to administrators.
+- `POST /product` creates a product for an authenticated user's approved,
+  active store and requires `storeId` and `categoryId`; products cannot be
+  transferred between stores. Product update and deactivation are owner-scoped.
+- `POST /order` requires `productId` and fulfillment details; the buyer is
+  derived from the authenticated identity. Buyers can only list, view, remove,
+  and pay for their own orders.
+- `POST /payment/orders/:id/checkout` starts payment for an order, which is
+  associated with its user.
+- `POST /product/:id/reviews` accepts a `rating` from 1 to 5 and an optional
+  `comment`; the user ID is taken from the authenticated identity. A user can
+  submit one review per product.
+- `GET /product/analytics/best-selling` lists active products ordered by paid
+  sales; `GET /product/analytics/top-rated` lists active products ordered by
+  average rating.
+- `GET /product/:id/related` suggests active products in the same category.
+  Analytics and related-product endpoints accept an optional `limit` from 1
+  through 100.
+
+Store approval is manual. Legacy products are associated with draft stores by
+the migration and remain hidden until their sellers complete onboarding and
+receive approval. Migrations are added but have not been applied to a database.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

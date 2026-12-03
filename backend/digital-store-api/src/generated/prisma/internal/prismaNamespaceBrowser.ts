@@ -53,6 +53,14 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Product: 'Product',
   Order: 'Order',
+  User: 'User',
+  Store: 'Store',
+  AdditionalStoreRequest: 'AdditionalStoreRequest',
+  StoreChangeRequest: 'StoreChangeRequest',
+  StoreAudit: 'StoreAudit',
+  StoreSlugHistory: 'StoreSlugHistory',
+  Category: 'Category',
+  Review: 'Review',
   Payment: 'Payment',
   PaymentEvent: 'PaymentEvent'
 } as const
@@ -75,6 +83,9 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const ProductScalarFieldEnum = {
   id: 'id',
+  sellerId: 'sellerId',
+  storeId: 'storeId',
+  categoryId: 'categoryId',
   name: 'name',
   description: 'description',
   priceCents: 'priceCents',
@@ -96,6 +107,7 @@ export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeo
 export const OrderScalarFieldEnum = {
   id: 'id',
   productId: 'productId',
+  userId: 'userId',
   customerName: 'customerName',
   customerEmail: 'customerEmail',
   fulfillmentMethod: 'fulfillmentMethod',
@@ -109,6 +121,125 @@ export const OrderScalarFieldEnum = {
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  authId: 'authId',
+  name: 'name',
+  email: 'email',
+  emailConfirmedAt: 'emailConfirmedAt',
+  role: 'role',
+  avatarUrl: 'avatarUrl',
+  providers: 'providers',
+  shippingAddressEncrypted: 'shippingAddressEncrypted',
+  activeStoreId: 'activeStoreId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const StoreScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId',
+  name: 'name',
+  normalizedName: 'normalizedName',
+  slug: 'slug',
+  description: 'description',
+  legalName: 'legalName',
+  documentHash: 'documentHash',
+  documentEncrypted: 'documentEncrypted',
+  addressEncrypted: 'addressEncrypted',
+  payoutEncrypted: 'payoutEncrypted',
+  status: 'status',
+  isActive: 'isActive',
+  rejectionReason: 'rejectionReason',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  approvedAt: 'approvedAt',
+  suspendedAt: 'suspendedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoreScalarFieldEnum = (typeof StoreScalarFieldEnum)[keyof typeof StoreScalarFieldEnum]
+
+
+export const AdditionalStoreRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  reason: 'reason',
+  reviewReason: 'reviewReason',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdditionalStoreRequestScalarFieldEnum = (typeof AdditionalStoreRequestScalarFieldEnum)[keyof typeof AdditionalStoreRequestScalarFieldEnum]
+
+
+export const StoreChangeRequestScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  requestedById: 'requestedById',
+  encryptedChanges: 'encryptedChanges',
+  status: 'status',
+  reviewReason: 'reviewReason',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type StoreChangeRequestScalarFieldEnum = (typeof StoreChangeRequestScalarFieldEnum)[keyof typeof StoreChangeRequestScalarFieldEnum]
+
+
+export const StoreAuditScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  actorId: 'actorId',
+  action: 'action',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type StoreAuditScalarFieldEnum = (typeof StoreAuditScalarFieldEnum)[keyof typeof StoreAuditScalarFieldEnum]
+
+
+export const StoreSlugHistoryScalarFieldEnum = {
+  id: 'id',
+  storeId: 'storeId',
+  slug: 'slug',
+  createdAt: 'createdAt'
+} as const
+
+export type StoreSlugHistoryScalarFieldEnum = (typeof StoreSlugHistoryScalarFieldEnum)[keyof typeof StoreSlugHistoryScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const ReviewScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  userId: 'userId',
+  rating: 'rating',
+  comment: 'comment',
+  createdAt: 'createdAt'
+} as const
+
+export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
 
 
 export const PaymentScalarFieldEnum = {

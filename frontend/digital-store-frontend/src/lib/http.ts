@@ -1,4 +1,11 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+function getApiUrl() {
+  if (typeof window !== "undefined") return "/api/backend";
+  return (
+    process.env.BACKEND_API_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    "http://localhost:4000"
+  );
+}
 
 export class HttpError extends Error {
   constructor(
@@ -14,7 +21,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const isFormData =
     typeof FormData !== "undefined" && init.body instanceof FormData;
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${getApiUrl()}${path}`, {
     ...init,
     headers: {
       ...(init.body && !isFormData

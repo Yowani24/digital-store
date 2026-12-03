@@ -7,6 +7,8 @@ import { CreateProductDto } from './create-product.dto';
 describe('CreateProductDto', () => {
   it('transforms multipart numeric and boolean fields before validation', async () => {
     const dto = plainToInstance(CreateProductDto, {
+      storeId: 'store-1',
+      categoryId: 'category-1',
       name: 'Camera',
       description: 'Compact camera',
       priceCents: '12000',

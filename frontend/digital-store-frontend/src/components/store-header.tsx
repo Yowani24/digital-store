@@ -1,11 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
-import { Heart, Search, ShoppingCart } from "lucide-react";
+import { Search, Store } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 
 export function StoreHeader() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [signOutError, setSignOutError] = useState("");
+  const userQuery = useQuery({
+    queryKey: ["auth-user"],
+    queryFn: async () => {
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) return null;
+      const result = (await response.json()) as {
+        user: { name: string | null; email: string | undefined };
+      };
+      return result.user;
+    },
+    retry: false,
+    staleTime: 60_000,
+  });
+
+  async function signOut() {
+    setSignOutError("");
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) {
+        setSignOutError("Não foi possível encerrar a sessão.");
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
+      router.replace("/");
+    } catch {
+      setSignOutError("Não foi possível conectar para encerrar a sessão.");
+    }
+  }
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-100 bg-white">
       <nav
@@ -35,37 +69,45 @@ export function StoreHeader() {
           >
             Explorar
           </Link>
-          <span role="img" aria-label="Favoritos">
-            <Heart aria-hidden="true" className="h-5 w-5 lg:h-6 lg:w-6" />
-          </span>
-          <span
-            role="img"
-            aria-label="Carrinho, 2 itens"
-            className="relative"
-          >
-            <ShoppingCart
-              aria-hidden="true"
-              className="h-5 w-5 lg:h-6 lg:w-6"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-semibold leading-none text-white"
-            >
-              2
-            </span>
-          </span>
           <Link
-            href="/account/orders"
-            aria-label="Minha conta, João P."
-            className="flex items-center gap-2 rounded-full border border-indigo-200 py-1 pl-1 pr-2 font-medium leading-none text-indigo-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 sm:pr-3"
+            href="/seller"
+            className="hidden items-center gap-1.5 transition-colors hover:text-indigo-600 sm:inline-flex"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-[11px] font-semibold text-indigo-700">
-              JP
-            </span>
-            <span className="hidden sm:inline">João P.</span>
+            <Store aria-hidden="true" className="h-4 w-4" />
+            Vender
           </Link>
+          {userQuery.data ? (
+            <>
+              <Link
+                href="/account/orders"
+                className="max-w-32 truncate rounded-full border border-indigo-200 px-3 py-2 font-medium leading-none text-indigo-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+                title={userQuery.data.name ?? userQuery.data.email ?? "Minha conta"}
+              >
+                {userQuery.data.name || "Minha conta"}
+              </Link>
+              <button
+                type="button"
+                onClick={signOut}
+                className="text-sm font-medium text-slate-600 transition-colors hover:text-rose-700"
+              >
+                Sair
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-full border border-indigo-200 px-3 py-2 font-medium leading-none text-indigo-700 transition-colors hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            >
+              Entrar
+            </Link>
+          )}
         </div>
       </nav>
+      {signOutError && (
+        <p role="alert" className="mx-auto max-w-7xl px-4 pb-2 text-right text-xs text-rose-700">
+          {signOutError}
+        </p>
+      )}
     </header>
   );
 }

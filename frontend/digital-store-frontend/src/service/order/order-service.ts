@@ -7,8 +7,6 @@ import {
 
 export interface CreateOrderInput {
   productId: string;
-  customerName: string;
-  customerEmail: string;
   fulfillmentMethod: FulfillmentMethod;
   shippingAddress?: ShippingAddress;
 }

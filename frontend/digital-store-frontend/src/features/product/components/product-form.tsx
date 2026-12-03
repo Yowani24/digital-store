@@ -3,7 +3,7 @@
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Tag,
   AlignLeft,
@@ -20,10 +20,16 @@ import {
 } from "lucide-react";
 import { CustomInput } from "@/components/ui/custom-input";
 import { CustomTextarea } from "@/components/ui/custom-textarea";
-import { createProduct } from "@/service/product/product-service";
+import {
+  createProduct,
+  getCategories,
+} from "@/service/product/product-service";
+import type { CategoryInterface } from "@/service/product/product-interface";
 import type { ProductType } from "@/service/product/product-interface";
 
 export interface ProductFormPayload {
+  storeId: string;
+  categoryId: string;
   name: string;
   description: string;
   priceCents: number;
@@ -39,12 +45,14 @@ export interface ProductFormPayload {
 }
 
 export interface CreateProductFormProps {
+  storeId: string;
   invalidateQueryKey?: readonly unknown[];
   onCancel: () => void;
   onSuccess?: (payload: ProductFormPayload) => void;
 }
 
 interface ProductFormValues {
+  categoryId: string;
   name: string;
   description: string;
   productType: ProductType;
@@ -59,6 +67,7 @@ interface ProductFormValues {
 }
 
 const INITIAL_VALUES: ProductFormValues = {
+  categoryId: "",
   name: "",
   description: "",
   productType: "DIGITAL",
@@ -180,6 +189,7 @@ const CharacterCount: React.FC<{
 };
 
 export const CreateProductForm: React.FC<CreateProductFormProps> = ({
+  storeId,
   invalidateQueryKey = ["products"],
   onCancel,
   onSuccess,
@@ -187,6 +197,14 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
   const queryClient = useQueryClient();
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [imageError, setImageError] = useState<string | null>(null);
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+    isError: categoriesError,
+  } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getCategories,
+  });
 
   const {
     register,
@@ -248,6 +266,8 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
   const onSubmit = (data: ProductFormValues) => {
     const isPhysical = data.productType === "PHYSICAL";
     const payload: ProductFormPayload = {
+      storeId,
+      categoryId: data.categoryId,
       name: data.name.trim(),
       description: data.description.trim(),
       priceCents: parsePriceCents(data.priceCents),
@@ -302,6 +322,36 @@ export const CreateProductForm: React.FC<CreateProductFormProps> = ({
               ? "Defina o estoque e as formas de entrega."
               : "Informe o arquivo disponibilizado após a compra."}
           </span>
+        </label>
+
+        <label className="block min-w-0 text-sm font-medium text-slate-200">
+          Categoria
+          <select
+            {...register("categoryId", {
+              required: "Selecione uma categoria.",
+            })}
+            disabled={isLoadingCategories || categoriesError}
+            className="mt-2 h-11 w-full rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20 disabled:opacity-60"
+          >
+            <option value="">
+              {isLoadingCategories ? "Carregando categorias..." : "Selecione"}
+            </option>
+            {categories.map((category: CategoryInterface) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {errors.categoryId?.message && (
+            <span role="alert" className="mt-1 block text-xs text-rose-300">
+              {errors.categoryId.message}
+            </span>
+          )}
+          {categoriesError && (
+            <span role="alert" className="mt-1 block text-xs text-rose-300">
+              Não foi possível carregar as categorias. Atualize a página e tente novamente.
+            </span>
+          )}
         </label>
 
         <CustomInput

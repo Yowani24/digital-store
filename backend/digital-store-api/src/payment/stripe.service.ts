@@ -26,7 +26,9 @@ export class StripeService {
     this.stripe = new Stripe(
       this.configService.getOrThrow<string>('STRIPE_SECRET_KEY'),
     );
-    this.frontendUrl = this.configService.getOrThrow<string>('FRONTEND_URL');
+    this.frontendUrl = this.configService
+      .getOrThrow<string>('FRONTEND_URL')
+      .replace(/\/+$/, '');
     this.webhookSecret = this.configService.getOrThrow<string>(
       'STRIPE_WEBHOOK_SECRET',
     );
@@ -35,7 +37,6 @@ export class StripeService {
   createCheckoutSession(
     order: CheckoutOrder,
   ): Promise<Stripe.Checkout.Session> {
-    const productUrl = `${this.frontendUrl}/product/${encodeURIComponent(order.product.id)}`;
     const orderParam = `order=${encodeURIComponent(order.id)}`;
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [
       {
@@ -72,9 +73,21 @@ export class StripeService {
       payment_intent_data: { metadata: { orderId: order.id } },
       expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
       line_items: lineItems,
-      success_url: `${productUrl}?tab=success&${orderParam}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${productUrl}?tab=order&${orderParam}`,
+      success_url: `${this.frontendUrl}/account/orders?${orderParam}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${this.frontendUrl}/account/orders?${orderParam}`,
     });
+  }
+
+  retrieveCheckoutSession(
+    sessionId: string,
+  ): Promise<Stripe.Checkout.Session> {
+    return this.stripe.checkout.sessions.retrieve(sessionId);
+  }
+
+  expireCheckoutSession(
+    sessionId: string,
+  ): Promise<Stripe.Checkout.Session> {
+    return this.stripe.checkout.sessions.expire(sessionId);
   }
 
   constructEvent(rawBody: Buffer, signature: string): Stripe.Event {

@@ -3,6 +3,8 @@ import { ProductType } from '../../generated/prisma/enums';
 
 export class Product {
   id: string;
+  sellerId: string;
+  categoryId: string;
   name: string;
   description: string;
   priceCents: number;
@@ -16,6 +18,9 @@ export class Product {
   images: string[];
   active: boolean;
   createdAt: Date;
+  salesCount?: number;
+  averageRating?: number | null;
+  reviewsCount?: number;
 
   orders?: Order[];
 }

@@ -50,6 +50,46 @@ export type Product = Prisma.ProductModel
  */
 export type Order = Prisma.OrderModel
 /**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model Store
+ * 
+ */
+export type Store = Prisma.StoreModel
+/**
+ * Model AdditionalStoreRequest
+ * 
+ */
+export type AdditionalStoreRequest = Prisma.AdditionalStoreRequestModel
+/**
+ * Model StoreChangeRequest
+ * 
+ */
+export type StoreChangeRequest = Prisma.StoreChangeRequestModel
+/**
+ * Model StoreAudit
+ * 
+ */
+export type StoreAudit = Prisma.StoreAuditModel
+/**
+ * Model StoreSlugHistory
+ * 
+ */
+export type StoreSlugHistory = Prisma.StoreSlugHistoryModel
+/**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
+/**
+ * Model Review
+ * 
+ */
+export type Review = Prisma.ReviewModel
+/**
  * Model Payment
  * 
  */

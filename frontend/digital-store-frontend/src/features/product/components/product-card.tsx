@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   BookOpen,
   CreditCard,
@@ -14,7 +15,6 @@ import {
   Truck,
 } from "lucide-react";
 import { ProductInterface } from "@/service/product/product-interface";
-import Link from "next/link";
 import { getPaidSalesCount, getProductCategory } from "../product-presentation";
 
 export interface ProductCardProps {
@@ -68,7 +68,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   className = "",
 }) => {
   const category = getProductCategory(product);
-  const { gradient, icon: CategoryIcon, accent } = CATEGORY_ARTWORK[category];
+  const { gradient, icon: CategoryIcon, accent } =
+    CATEGORY_ARTWORK[category as keyof typeof CATEGORY_ARTWORK] ??
+    CATEGORY_ARTWORK["E-books"];
   const totalSoldOrders = getPaidSalesCount(product);
   const isPhysical = product.productType === "PHYSICAL";
 
@@ -124,14 +126,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {Array.from({ length: 5 }, (_, index) => (
                 <Star
                   key={index}
-                  className="h-3 w-3 text-amber-400 sm:h-3.5 sm:w-3.5"
+                  className={`h-3 w-3 sm:h-3.5 sm:w-3.5 ${
+                    product.averageRating !== null &&
+                    index < Math.round(product.averageRating)
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-slate-300"
+                  }`}
                 />
               ))}
             </span>
             <span className="text-[10px] text-slate-500 sm:text-xs">
-              Sem avaliações
+              {product.averageRating === null
+                ? "Sem avaliações"
+                : `${product.averageRating.toFixed(1)} (${product.reviewsCount})`}
             </span>
           </div>
+
+          <span className="mt-2 truncate text-xs text-indigo-600">
+            {product.store.name}
+          </span>
 
           <div className="mt-2 space-y-1 text-[10px] leading-4 text-slate-500 sm:text-xs">
             {isPhysical ? (

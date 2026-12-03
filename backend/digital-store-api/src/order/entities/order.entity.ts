@@ -6,6 +6,7 @@ import { FulfillmentMethod } from '../../generated/prisma/enums';
 export class Order {
   id: string;
   productId: string;
+  userId: string;
   product?: Product;
 
   customerName: string;

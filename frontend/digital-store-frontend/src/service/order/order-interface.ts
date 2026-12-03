@@ -21,9 +21,11 @@ export interface ShippingAddress {
 export type PaymentStatus =
   | "PENDING"
   | "APPROVED"
-  | "REJECTED"
-  | "REFUNDED"
-  | "CANCELED";
+  | "DECLINED"
+  | "FAILED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "REFUNDED";
 
 export interface Payment {
   status: PaymentStatus;

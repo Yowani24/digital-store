@@ -22,6 +22,14 @@ const transformBoolean = ({ value }: TransformFnParams): unknown => {
 export class CreateProductDto {
   @IsString()
   @IsNotEmpty()
+  storeId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  categoryId: string;
+
+  @IsString()
+  @IsNotEmpty()
   name: string;
 
   @IsString()

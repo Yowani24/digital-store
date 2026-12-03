@@ -8,7 +8,11 @@ async function bootstrap() {
   });
 
   const allowedOrigins = new Set(
-    (process.env.WEB_ORIGIN ?? 'http://localhost:3000')
+    (
+      process.env.CORS_ORIGINS ??
+      process.env.WEB_ORIGIN ??
+      'http://localhost:3000'
+    )
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),

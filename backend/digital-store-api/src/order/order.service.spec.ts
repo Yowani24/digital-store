@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FulfillmentMethod, ProductType } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
@@ -11,6 +11,7 @@ describe('OrderService', () => {
     order: {
       create: jest.Mock;
       findMany: jest.Mock;
+      findFirst: jest.Mock;
       findUnique: jest.Mock;
       updateMany: jest.Mock;
       delete: jest.Mock;
@@ -20,6 +21,9 @@ describe('OrderService', () => {
       update: jest.Mock;
       updateMany: jest.Mock;
     };
+    user: {
+      findUnique: jest.Mock;
+    };
     $transaction: jest.Mock;
   };
 
@@ -28,6 +32,7 @@ describe('OrderService', () => {
       order: {
         create: jest.fn(),
         findMany: jest.fn().mockResolvedValue([]),
+        findFirst: jest.fn(),
         findUnique: jest.fn(),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         delete: jest.fn(),
@@ -36,6 +41,13 @@ describe('OrderService', () => {
         findUnique: jest.fn(),
         update: jest.fn(),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'user-1',
+          name: 'Ana',
+          email: 'ana@example.com',
+        }),
       },
       $transaction: jest.fn(),
     };
@@ -63,20 +75,21 @@ describe('OrderService', () => {
       shippingFeeCents: 499,
     });
 
-    await service.create({
-      productId: 'product-1',
-      customerName: '  Ana  ',
-      customerEmail: 'ana@example.com',
-      fulfillmentMethod: FulfillmentMethod.SHIPPING,
-      shippingAddress: {
-        postalCode: '12345678',
-        street: 'Rua A',
-        number: '12',
-        neighborhood: 'Centro',
-        city: 'São Paulo',
-        state: 'SP',
+    await service.create(
+      {
+        productId: 'product-1',
+        fulfillmentMethod: FulfillmentMethod.SHIPPING,
+        shippingAddress: {
+          postalCode: '12345678',
+          street: 'Rua A',
+          number: '12',
+          neighborhood: 'Centro',
+          city: 'São Paulo',
+          state: 'SP',
+        },
       },
-    });
+      'user-1',
+    );
 
     expect(prisma.product.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -87,6 +100,7 @@ describe('OrderService', () => {
     expect(prisma.order.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
+          userId: 'user-1',
           customerName: 'Ana',
           fulfillmentMethod: FulfillmentMethod.SHIPPING,
           totalCents: 2999,
@@ -113,24 +127,49 @@ describe('OrderService', () => {
     });
 
     await expect(
-      service.create({
-        productId: 'product-1',
-        customerName: 'Ana',
-        customerEmail: 'ana@example.com',
-        fulfillmentMethod: FulfillmentMethod.SHIPPING,
-        shippingAddress: {
-          postalCode: '12345678',
-          street: 'Rua A',
-          number: '12',
-          neighborhood: 'Centro',
-          city: 'São Paulo',
-          state: 'SP',
+      service.create(
+        {
+          productId: 'product-1',
+          fulfillmentMethod: FulfillmentMethod.SHIPPING,
+          shippingAddress: {
+            postalCode: '12345678',
+            street: 'Rua A',
+            number: '12',
+            neighborhood: 'Centro',
+            city: 'São Paulo',
+            state: 'SP',
+          },
         },
-      }),
+        'user-1',
+      ),
     ).rejects.toThrow(BadRequestException);
 
     expect(prisma.product.updateMany).not.toHaveBeenCalled();
     expect(prisma.order.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects orders for unknown users', async () => {
+    prisma.product.findUnique.mockResolvedValue({
+      id: 'product-1',
+      active: true,
+      productType: ProductType.DIGITAL,
+      priceCents: 2500,
+    });
+    prisma.user.findUnique.mockResolvedValue(null);
+
+    await expect(
+      service.create({ productId: 'product-1' }, 'missing-user'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(prisma.order.create).not.toHaveBeenCalled();
+  });
+
+  it('limits order listings to the authenticated user', async () => {
+    await service.findAll('user-1');
+
+    expect(prisma.order.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: 'user-1' } }),
+    );
   });
 
   it('restores stock only once when an order reservation expires', async () => {

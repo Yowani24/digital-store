@@ -2,18 +2,10 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { formatBRL } from "@/lib/format";
-import {
-  PRODUCT_CATEGORIES,
-  type ProductCategory,
-} from "../product-presentation";
+import type { ProductCategory } from "../product-presentation";
 
 export interface CategoryCount {
   category: ProductCategory;
-  count: number;
-}
-
-export interface FormatCount {
-  format: string;
   count: number;
 }
 
@@ -25,9 +17,6 @@ export interface ProductFilterControlsProps {
   priceBounds: [number, number];
   priceRange: [number, number];
   onPriceRangeChange: (range: [number, number]) => void;
-  formatCounts: FormatCount[];
-  selectedFormats: string[];
-  onToggleFormat: (format: string) => void;
 }
 
 type SliderThumb = "min" | "max";
@@ -81,9 +70,6 @@ export function ProductFilterControls({
   priceBounds,
   priceRange,
   onPriceRangeChange,
-  formatCounts,
-  selectedFormats,
-  onToggleFormat,
 }: ProductFilterControlsProps) {
   const [minBound, maxBound] = priceBounds;
   const [minPrice, maxPrice] = priceRange;
@@ -187,11 +173,7 @@ export function ProductFilterControls({
     <div className={isSidebar ? "space-y-4" : "space-y-5 px-5 py-5"}>
       <FilterSection title="Categoria" presentation={presentation}>
         <div className="hidden space-y-2 lg:block">
-          {PRODUCT_CATEGORIES.map((category) => {
-            const count =
-              categoryCounts.find((item) => item.category === category)
-                ?.count ?? 0;
-
+          {categoryCounts.map(({ category, count }) => {
             return (
               <label
                 key={category}
@@ -210,7 +192,7 @@ export function ProductFilterControls({
           })}
         </div>
         <div className="scrollBarStyles flex flex-nowrap gap-2 overflow-x-auto pb-1 lg:hidden">
-          {PRODUCT_CATEGORIES.map((category) => {
+          {categoryCounts.map(({ category }) => {
             const selected = selectedCategories.includes(category);
 
             return (
@@ -342,57 +324,8 @@ export function ProductFilterControls({
 
       <FilterSection title="Avaliação" presentation={presentation}>
         <p className="text-xs leading-5 text-slate-500">
-          As avaliações dos produtos ainda não estão disponíveis.
+          Consulte a nota média nos produtos ou ordene por melhores avaliações.
         </p>
-      </FilterSection>
-
-      <FilterSection title="Formato" presentation={presentation}>
-        {formatCounts.length > 0 ? (
-          <>
-            <div className="hidden space-y-2 lg:block">
-              {formatCounts.map(({ format, count }) => (
-                <label
-                  key={format}
-                  className="flex cursor-pointer items-center gap-2 text-sm text-slate-600"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedFormats.includes(format)}
-                    onChange={() => onToggleFormat(format)}
-                    className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                  />
-                  <span className="min-w-0 flex-1">{format}</span>
-                  <span className="text-xs text-slate-400">{count}</span>
-                </label>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2 lg:hidden">
-              {formatCounts.map(({ format }) => {
-                const selected = selectedFormats.includes(format);
-
-                return (
-                  <button
-                    key={format}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => onToggleFormat(format)}
-                    className={`rounded-full border px-3 py-2 text-sm transition-colors ${
-                      selected
-                        ? "border-indigo-600 bg-indigo-600 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300"
-                    }`}
-                  >
-                    {format}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : (
-          <p className="text-xs leading-5 text-slate-500">
-            Nenhum formato identificado nos produtos.
-          </p>
-        )}
       </FilterSection>
     </div>
   );

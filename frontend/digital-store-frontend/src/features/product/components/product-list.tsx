@@ -13,22 +13,25 @@ import { parseAsString, useQueryState } from "nuqs";
 import { CustomModal } from "@/components/ui/custom-modal";
 import { formatBRL } from "@/lib/format";
 import type { ProductInterface } from "@/service/product/product-interface";
+import { getCategories } from "@/service/product/product-service";
 import { fetchProducts } from "../queries";
 import {
   getPaidSalesCount,
   getProductCategory,
-  getProductFormat,
-  PRODUCT_CATEGORIES,
   type ProductCategory,
 } from "../product-presentation";
 import { ProductCard } from "./product-card";
 import {
   ProductFilterControls,
   type CategoryCount,
-  type FormatCount,
 } from "./product-filters";
 
-type SortOrder = "best-selling" | "price-asc" | "price-desc" | "newest";
+type SortOrder =
+  | "best-selling"
+  | "top-rated"
+  | "price-asc"
+  | "price-desc"
+  | "newest";
 type PriceRange = [number, number];
 
 const PAGE_SIZE = 6;
@@ -38,7 +41,14 @@ export interface ProductListProps {
 }
 
 export default function ProductList({ onSelectProduct }: ProductListProps) {
-  const { data: products = [] } = useQuery(fetchProducts());
+  const {
+    data: products = [],
+    isError: productsError,
+  } = useQuery(fetchProducts());
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: getCategories,
+  });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useQueryState(
     "q",
@@ -47,7 +57,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
   const [selectedCategories, setSelectedCategories] = useState<
     ProductCategory[]
   >([]);
-  const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
   const [priceRangeState, setPriceRangeState] = useState<PriceRange | null>(
     null,
   );
@@ -76,35 +85,23 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
 
       return (
         product.name.toLowerCase().includes(query) ||
-        product.description.toLowerCase().includes(query)
+        product.description.toLowerCase().includes(query) ||
+        product.category.name.toLowerCase().includes(query) ||
+        product.store.name.toLowerCase().includes(query)
       );
     });
   }, [products, searchQuery]);
 
   const categoryCounts = useMemo<CategoryCount[]>(
     () =>
-      PRODUCT_CATEGORIES.map((category) => ({
-        category,
+      (categoriesQuery.data ?? []).map(({ name }) => ({
+        category: name,
         count: searchFilteredProducts.filter(
-          (product) => getProductCategory(product) === category,
+          (product) => getProductCategory(product) === name,
         ).length,
       })),
-    [searchFilteredProducts],
+    [categoriesQuery.data, searchFilteredProducts],
   );
-
-  const formatCounts = useMemo<FormatCount[]>(() => {
-    const counts = new Map<string, number>();
-
-    searchFilteredProducts.forEach((product) => {
-      const format = getProductFormat(product.filePath);
-      if (!format) return;
-      counts.set(format, (counts.get(format) ?? 0) + 1);
-    });
-
-    return Array.from(counts, ([format, count]) => ({ format, count })).sort(
-      (a, b) => a.format.localeCompare(b.format, "pt-BR"),
-    );
-  }, [searchFilteredProducts]);
 
   const filteredProducts = useMemo(() => {
     const filtered = searchFilteredProducts
@@ -121,13 +118,15 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
         ) {
           return false;
         }
-        if (selectedFormats.length > 0) {
-          const format = getProductFormat(product.filePath);
-          if (!format || !selectedFormats.includes(format)) return false;
-        }
         return true;
       })
       .sort((a, b) => {
+        if (sortOrder === "top-rated") {
+          return (
+            (b.averageRating ?? 0) - (a.averageRating ?? 0) ||
+            b.reviewsCount - a.reviewsCount
+          );
+        }
         if (sortOrder === "price-asc") return a.priceCents - b.priceCents;
         if (sortOrder === "price-desc") return b.priceCents - a.priceCents;
         if (sortOrder === "newest") {
@@ -145,14 +144,12 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
     priceRange,
     searchFilteredProducts,
     selectedCategories,
-    selectedFormats,
     sortOrder,
   ]);
 
   const pageFilterKey = JSON.stringify([
     searchQuery,
     selectedCategories,
-    selectedFormats,
     priceRange[0],
     priceRange[1],
     sortOrder,
@@ -170,7 +167,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
   );
   const activeFilterCount =
     selectedCategories.length +
-    selectedFormats.length +
     (hasPriceFilter ? 1 : 0);
   const hasActiveFilters = activeFilterCount > 0 || searchQuery.trim() !== "";
 
@@ -185,14 +181,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
       onRemove: () =>
         setSelectedCategories((current) =>
           current.filter((value) => value !== category),
-        ),
-    })),
-    ...selectedFormats.map((format) => ({
-      key: `format-${format}`,
-      label: format,
-      onRemove: () =>
-        setSelectedFormats((current) =>
-          current.filter((value) => value !== format),
         ),
     })),
     ...(hasPriceFilter
@@ -220,7 +208,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
 
   const clearFilters = () => {
     setSelectedCategories([]);
-    setSelectedFormats([]);
     setPriceRangeState(null);
     setSearchQuery("");
   };
@@ -230,14 +217,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
       current.includes(category)
         ? current.filter((value) => value !== category)
         : [...current, category],
-    );
-  };
-
-  const toggleFormat = (format: string) => {
-    setSelectedFormats((current) =>
-      current.includes(format)
-        ? current.filter((value) => value !== format)
-        : [...current, format],
     );
   };
 
@@ -252,9 +231,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
       priceBounds={priceBounds}
       priceRange={priceRange}
       onPriceRangeChange={setPriceRangeState}
-      formatCounts={formatCounts}
-      selectedFormats={selectedFormats}
-      onToggleFormat={toggleFormat}
     />
   );
 
@@ -360,6 +336,11 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
                   ? "produto encontrado"
                   : "produtos encontrados"}
               </p>
+              {categoriesQuery.isError && (
+                <p role="status" className="text-xs text-amber-700">
+                  As categorias não puderam ser carregadas; o filtro por categoria está indisponível.
+                </p>
+              )}
 
               <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                 <button
@@ -387,6 +368,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
                     className="h-10 max-w-40 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-indigo-400 sm:max-w-none sm:px-4"
                   >
                     <option value="best-selling">Mais relevantes</option>
+                    <option value="top-rated">Melhores avaliações</option>
                     <option value="price-asc">Menor preço</option>
                     <option value="price-desc">Maior preço</option>
                     <option value="newest">Mais recentes</option>
@@ -418,7 +400,11 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
             )}
 
             <div className="mt-4">
-              {filteredProducts.length === 0 ? (
+              {productsError ? (
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center text-sm text-rose-700">
+                  Não foi possível carregar o catálogo. Tente novamente mais tarde.
+                </p>
+              ) : filteredProducts.length === 0 ? (
                 <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-10 text-center sm:p-12">
                   <Box
                     aria-hidden="true"

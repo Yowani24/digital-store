@@ -47,3 +47,41 @@ export const FulfillmentMethod = {
 } as const
 
 export type FulfillmentMethod = (typeof FulfillmentMethod)[keyof typeof FulfillmentMethod]
+
+
+export const StoreStatus = {
+  DRAFT: 'DRAFT',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type StoreStatus = (typeof StoreStatus)[keyof typeof StoreStatus]
+
+
+export const AdditionalStoreRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type AdditionalStoreRequestStatus = (typeof AdditionalStoreRequestStatus)[keyof typeof AdditionalStoreRequestStatus]
+
+
+export const StoreChangeStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type StoreChangeStatus = (typeof StoreChangeStatus)[keyof typeof StoreChangeStatus]
+
+
+export const UserRole = {
+  USUARIO: 'USUARIO',
+  ADMIN: 'ADMIN'
+} as const
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole]

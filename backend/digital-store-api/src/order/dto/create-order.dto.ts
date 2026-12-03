@@ -1,6 +1,5 @@
 import { Type } from 'class-transformer';
 import {
-  IsEmail,
   IsDefined,
   IsEnum,
   IsNotEmpty,
@@ -48,13 +47,6 @@ export class CreateOrderDto {
   @IsString()
   @IsNotEmpty()
   productId: string;
-
-  @IsString()
-  @IsNotEmpty()
-  customerName: string;
-
-  @IsEmail()
-  customerEmail: string;
 
   @IsOptional()
   @IsEnum(FulfillmentMethod)
