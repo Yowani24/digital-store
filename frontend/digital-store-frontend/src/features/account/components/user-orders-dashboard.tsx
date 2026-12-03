@@ -2,26 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   CircleAlert,
   CircleUserRound,
   CreditCard,
+  LucideStore,
+  Plus,
   ShoppingBag,
   Store,
   X,
 } from "lucide-react";
 import { api, HttpError } from "@/lib/http";
 import { formatBRL, formatDate } from "@/lib/format";
-import {
-  cancelOrder,
-  createCheckout,
-} from "@/service/payment/payment-service";
+import { cancelOrder, createCheckout } from "@/service/payment/payment-service";
 import {
   getShippingAddress,
   saveShippingAddress,
@@ -31,32 +26,31 @@ import type {
   OrderStatus,
   ShippingAddress,
 } from "@/service/order/order-interface";
+import { GoAlertFill } from "react-icons/go";
 
-const ORDER_STATUS: Record<
-  OrderStatus,
-  { label: string; className: string }
-> = {
-  PENDING: {
-    label: "Aguardando pagamento",
-    className: "bg-amber-50 text-amber-700 ring-amber-600/15",
-  },
-  PAID: {
-    label: "Pago",
-    className: "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
-  },
-  CANCELLED: {
-    label: "Cancelado",
-    className: "bg-slate-100 text-slate-600 ring-slate-500/10",
-  },
-  EXPIRED: {
-    label: "Expirado",
-    className: "bg-slate-100 text-slate-600 ring-slate-500/10",
-  },
-  REFUNDED: {
-    label: "Reembolsado",
-    className: "bg-violet-50 text-violet-700 ring-violet-600/15",
-  },
-};
+const ORDER_STATUS: Record<OrderStatus, { label: string; className: string }> =
+  {
+    PENDING: {
+      label: "Aguardando pagamento",
+      className: "bg-amber-50 text-amber-700 ring-amber-600/15",
+    },
+    PAID: {
+      label: "Pago",
+      className: "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
+    },
+    CANCELLED: {
+      label: "Cancelado",
+      className: "bg-slate-100 text-slate-600 ring-slate-500/10",
+    },
+    EXPIRED: {
+      label: "Expirado",
+      className: "bg-slate-100 text-slate-600 ring-slate-500/10",
+    },
+    REFUNDED: {
+      label: "Reembolsado",
+      className: "bg-violet-50 text-violet-700 ring-violet-600/15",
+    },
+  };
 
 export function UserOrdersDashboard() {
   const queryClient = useQueryClient();
@@ -94,21 +88,23 @@ export function UserOrdersDashboard() {
               Bem-vindo à sua área
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-              Acompanhe seus pedidos e acesse as ferramentas da sua loja em um só lugar.
+              Acompanhe seus pedidos e acesse as ferramentas da sua loja em um
+              só lugar.
             </p>
           </div>
+
           <Link
-            href="/"
-            className="inline-flex h-10 w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:text-indigo-700"
+            href="/seller"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
-            Explorar produtos
-            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            <LucideStore size={17} />
+            Painel do vendedor
           </Link>
         </header>
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(17rem,0.8fr)]">
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
+          <section className="overflow-hidden rounded-lg bg-white shadow-sm">
+            <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">
                   Meus pedidos
@@ -180,7 +176,8 @@ export function UserOrdersDashboard() {
                   Seus pedidos aparecerão aqui
                 </h3>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                  Você ainda não fez nenhuma compra. Explore a loja para encontrar algo interessante.
+                  Você ainda não fez nenhuma compra. Explore a loja para
+                  encontrar algo interessante.
                 </p>
                 <Link
                   href="/"
@@ -201,10 +198,7 @@ export function UserOrdersDashboard() {
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                          <ShoppingBag
-                            aria-hidden="true"
-                            className="h-5 w-5"
-                          />
+                          <ShoppingBag aria-hidden="true" className="h-5 w-5" />
                         </div>
                         <div className="min-w-0">
                           <h3 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
@@ -236,31 +230,36 @@ export function UserOrdersDashboard() {
                             onClick={() => checkoutMutation.mutate(order.id)}
                             className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60"
                           >
-                            <CreditCard aria-hidden="true" className="h-4 w-4" />
+                            <CreditCard
+                              aria-hidden="true"
+                              className="h-4 w-4"
+                            />
                             {checkoutMutation.isPending &&
                             checkoutMutation.variables === order.id
-                                ? "Abrindo pagamento..."
-                                : "Comprar"}
+                              ? "Abrindo pagamento..."
+                              : "Comprar"}
                           </button>
-                            <button
-                              type="button"
-                              disabled={
-                                cancelMutation.isPending ||
-                                checkoutMutation.isPending
+                          <button
+                            type="button"
+                            disabled={
+                              cancelMutation.isPending ||
+                              checkoutMutation.isPending
+                            }
+                            onClick={() => {
+                              if (
+                                window.confirm("Deseja cancelar este pedido?")
+                              ) {
+                                cancelMutation.mutate(order.id);
                               }
-                              onClick={() => {
-                                if (window.confirm("Deseja cancelar este pedido?")) {
-                                  cancelMutation.mutate(order.id);
-                                }
-                              }}
-                              className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:text-rose-700 disabled:cursor-wait disabled:opacity-60"
-                            >
-                              <X aria-hidden="true" className="h-4 w-4" />
-                              {cancelMutation.isPending &&
-                              cancelMutation.variables === order.id
-                                ? "Cancelando..."
-                                : "Cancelar pedido"}
-                            </button>
+                            }}
+                            className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:text-rose-700 disabled:cursor-wait disabled:opacity-60"
+                          >
+                            <X aria-hidden="true" className="h-4 w-4" />
+                            {cancelMutation.isPending &&
+                            cancelMutation.variables === order.id
+                              ? "Cancelando..."
+                              : "Cancelar pedido"}
+                          </button>
                           {checkoutMutation.isError &&
                             checkoutMutation.variables === order.id && (
                               <p role="alert" className="text-xs text-rose-700">
@@ -280,8 +279,12 @@ export function UserOrdersDashboard() {
                           {checkoutMutation.isSuccess &&
                             checkoutMutation.variables === order.id &&
                             checkoutMutation.data.status === "processing" && (
-                              <p role="status" className="text-xs text-amber-700">
-                                Pagamento em confirmação. Atualize os pedidos em instantes.
+                              <p
+                                role="status"
+                                className="text-xs text-amber-700"
+                              >
+                                Pagamento em confirmação. Atualize os pedidos em
+                                instantes.
                               </p>
                             )}
                         </div>
@@ -295,7 +298,7 @@ export function UserOrdersDashboard() {
 
           <aside className="space-y-4">
             <ShippingAddressCard />
-            <section className="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
+            <section className="overflow-hidden rounded-lg bg-white shadow-sm">
               <div className="bg-indigo-600 px-5 py-5 text-white sm:px-6">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
                   <Store aria-hidden="true" className="h-5 w-5" />
@@ -304,7 +307,8 @@ export function UserOrdersDashboard() {
                   Sua loja na DigitalStore
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-indigo-100">
-                  Gerencie seus produtos, acompanhe pedidos e veja o status da análise da sua loja.
+                  Gerencie seus produtos, acompanhe pedidos e veja o status da
+                  análise da sua loja.
                 </p>
               </div>
               <div className="p-5 sm:px-6">
@@ -341,8 +345,9 @@ function ShippingAddressCard() {
     queryFn: getShippingAddress,
     retry: false,
   });
-  const [editedAddress, setEditedAddress] =
-    useState<ShippingAddress | null>(null);
+  const [editedAddress, setEditedAddress] = useState<ShippingAddress | null>(
+    null,
+  );
   const address = editedAddress ?? addressQuery.data ?? EMPTY_ADDRESS;
   const saveMutation = useMutation({
     mutationFn: () => saveShippingAddress(address),
@@ -359,7 +364,7 @@ function ShippingAddressCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-lg bg-white p-5 shadow-sm sm:p-6">
       <h2 className="text-lg font-semibold text-slate-900">
         Endereço de entrega ativo
       </h2>
@@ -371,12 +376,32 @@ function ShippingAddressCard() {
           Carregando endereço...
         </p>
       ) : addressQuery.isError ? (
-        <p role="alert" className="mt-4 text-sm text-rose-700">
+        <div role="alert" className="mt-4 text-sm text-rose-700">
           {addressQuery.error instanceof HttpError &&
-          addressQuery.error.status === 401
-            ? "Sua sessão expirou. Entre novamente para gerenciar seu endereço."
-            : "Não foi possível carregar o endereço salvo."}
-        </p>
+          addressQuery.error.status === 401 ? (
+            "Sua sessão expirou. Entre novamente para gerenciar seu endereço."
+          ) : (
+            <div className="flex flex-col gap-1 bg-orange-50 p-4 rounded-lg border border-orange-200">
+              <div className="flex items-start gap-2 text-sm font-semibold">
+                <div className="flex p-1 items-center justify-center rounded-sm bg-orange-100 text-rose-700">
+                  <GoAlertFill size={12} className="text-orange-800" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 font-semibold">
+                    Não foi possível carregar seu endereço.
+                  </p>
+                  <span className="text-xs text-gray-400">
+                    Sincronize novamente ou cadastre um novo endereço principal.
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <button className="flex items-center justify-center gap-1 w-full bg-black text-white rounded-lg px-3 h-10 text-xs font-semibold mt-4 cursor-pointer hover:bg-black/80 transition">
+            <Plus size={12} /> Cadastrar endereço
+          </button>
+        </div>
       ) : (
         <form
           className="mt-4 space-y-3"
@@ -397,19 +422,18 @@ function ShippingAddressCard() {
                 ["state", "UF"],
               ] as const
             ).map(([field, label]) => (
-              <label
-                key={field}
-                className="text-xs font-medium text-slate-600"
-              >
+              <label key={field} className="text-xs font-medium text-slate-600">
                 {label}
                 <input
                   value={address[field] ?? ""}
-                  onChange={(event) =>
-                    updateAddress(field, event.target.value)
-                  }
+                  onChange={(event) => updateAddress(field, event.target.value)}
                   required={field !== "complement"}
                   maxLength={
-                    field === "postalCode" ? 8 : field === "state" ? 2 : undefined
+                    field === "postalCode"
+                      ? 8
+                      : field === "state"
+                        ? 2
+                        : undefined
                   }
                   pattern={
                     field === "postalCode"
