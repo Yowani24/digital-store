@@ -21,10 +21,7 @@ import {
   type ProductCategory,
 } from "../product-presentation";
 import { ProductCard } from "./product-card";
-import {
-  ProductFilterControls,
-  type CategoryCount,
-} from "./product-filters";
+import { ProductFilterControls, type CategoryCount } from "./product-filters";
 
 type SortOrder =
   | "best-selling"
@@ -41,10 +38,8 @@ export interface ProductListProps {
 }
 
 export default function ProductList({ onSelectProduct }: ProductListProps) {
-  const {
-    data: products = [],
-    isError: productsError,
-  } = useQuery(fetchProducts());
+  const { data: products = [], isError: productsError } =
+    useQuery(fetchProducts());
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
     queryFn: getCategories,
@@ -140,12 +135,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
       });
 
     return filtered;
-  }, [
-    priceRange,
-    searchFilteredProducts,
-    selectedCategories,
-    sortOrder,
-  ]);
+  }, [priceRange, searchFilteredProducts, selectedCategories, sortOrder]);
 
   const pageFilterKey = JSON.stringify([
     searchQuery,
@@ -166,8 +156,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
     currentPage * PAGE_SIZE,
   );
   const activeFilterCount =
-    selectedCategories.length +
-    (hasPriceFilter ? 1 : 0);
+    selectedCategories.length + (hasPriceFilter ? 1 : 0);
   const hasActiveFilters = activeFilterCount > 0 || searchQuery.trim() !== "";
 
   const activeChips: {
@@ -220,9 +209,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
     );
   };
 
-  const filterControls = (
-    presentation: "sidebar" | "sheet",
-  ) => (
+  const filterControls = (presentation: "sidebar" | "sheet") => (
     <ProductFilterControls
       presentation={presentation}
       categoryCounts={categoryCounts}
@@ -272,7 +259,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
         </div>
       </CustomModal>
 
-      <section className="bg-linear-to-r from-indigo-100 via-sky-50 to-cyan-50 px-4 py-10 text-center sm:px-6 sm:py-11">
+      <section className="relative bg-linear-to-r from-indigo-100 via-sky-50 to-cyan-50 px-4 py-10 text-center sm:px-6 sm:py-11">
         <div className="mx-auto max-w-3xl">
           <h1 className="mx-auto max-w-3xl text-2xl font-extrabold leading-tight tracking-tight text-[#272357] sm:text-3xl">
             Tudo o que você procura em um só lugar
@@ -281,6 +268,12 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
             Encontre produtos digitais e físicos para o seu dia a dia.
           </p>
         </div>
+
+        {/* Bottom fade into page background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-slate-50"
+        />
       </section>
 
       <section
@@ -338,7 +331,8 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
               </p>
               {categoriesQuery.isError && (
                 <p role="status" className="text-xs text-amber-700">
-                  As categorias não puderam ser carregadas; o filtro por categoria está indisponível.
+                  As categorias não puderam ser carregadas; o filtro por
+                  categoria está indisponível.
                 </p>
               )}
 
@@ -374,7 +368,6 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
                     <option value="newest">Mais recentes</option>
                   </select>
                 </label>
-
               </div>
             </div>
 
@@ -401,8 +394,12 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
 
             <div className="mt-4">
               {productsError ? (
-                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center text-sm text-rose-700">
-                  Não foi possível carregar o catálogo. Tente novamente mais tarde.
+                <p
+                  role="alert"
+                  className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center text-sm text-rose-700"
+                >
+                  Não foi possível carregar o catálogo. Tente novamente mais
+                  tarde.
                 </p>
               ) : filteredProducts.length === 0 ? (
                 <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-10 text-center sm:p-12">
@@ -489,7 +486,9 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
                   type="button"
                   aria-label="Próxima página"
                   disabled={currentPage === pageCount}
-                  onClick={() => setCurrentPage(Math.min(pageCount, currentPage + 1))}
+                  onClick={() =>
+                    setCurrentPage(Math.min(pageCount, currentPage + 1))
+                  }
                   className="inline-flex h-10 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-600 transition-colors hover:border-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span className="hidden sm:inline">Próxima</span>
