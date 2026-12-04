@@ -259,7 +259,7 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
         </div>
       </CustomModal>
 
-      <section className="relative bg-linear-to-r from-indigo-100 via-sky-50 to-cyan-50 px-4 py-10 text-center sm:px-6 sm:py-11">
+      {/* <section className="relative bg-linear-to-r from-indigo-100 via-sky-50 to-cyan-50 px-4 py-10 text-center sm:px-6 sm:py-11">
         <div className="mx-auto max-w-3xl">
           <h1 className="mx-auto max-w-3xl text-2xl font-extrabold leading-tight tracking-tight text-[#272357] sm:text-3xl">
             Tudo o que você procura em um só lugar
@@ -269,10 +269,285 @@ export default function ProductList({ onSelectProduct }: ProductListProps) {
           </p>
         </div>
 
-        {/* Bottom fade into page background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-b from-transparent to-slate-50"
+        />
+      </section> */}
+
+      <section className="relative overflow-hidden bg-linear-to-b from-rose-50 via-emerald-50 to-sky-100 px-4 py-16 text-center sm:px-6 sm:py-20">
+        {/* Festive fonts */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap"
+          rel="stylesheet"
+        />
+
+        <style>{`
+    @keyframes festive-fall {
+      0%   { transform: translateY(-120%) translateX(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(120vh) translateX(30px) rotate(220deg); opacity: 0; }
+    }
+    @keyframes festive-twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50%      { opacity: 1;   transform: scale(1.2); }
+    }
+    @keyframes festive-glow {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50%      { opacity: 0.55; transform: scale(1.1); }
+    }
+    @keyframes festive-sway {
+      0%, 100% { transform: rotate(-6deg); }
+      50%      { transform: rotate(6deg); }
+    }
+    @keyframes festive-drift {
+      0%   { transform: translateX(-10%); }
+      100% { transform: translateX(10%); }
+    }
+    @keyframes festive-light {
+      0%, 100% { opacity: 0.35; filter: drop-shadow(0 0 0 transparent); }
+      50%      { opacity: 1;   filter: drop-shadow(0 0 6px currentColor); }
+    }
+    @keyframes festive-sparkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50%      { opacity: 1; transform: scale(1); }
+    }
+    .animate-festive-fall    { animation: festive-fall 12s linear infinite; }
+    .animate-festive-twinkle { animation: festive-twinkle 3.5s ease-in-out infinite; }
+    .animate-festive-glow    { animation: festive-glow 7s ease-in-out infinite; }
+    .animate-festive-sway    { animation: festive-sway 5s ease-in-out infinite; transform-origin: top center; }
+    .animate-festive-drift   { animation: festive-drift 18s ease-in-out infinite alternate; }
+    .animate-festive-light   { animation: festive-light 2.4s ease-in-out infinite; }
+    .animate-festive-sparkle { animation: festive-sparkle 2.8s ease-in-out infinite; }
+    .font-festive            { font-family: 'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; }
+    .font-festive-body       { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-festive-fall, .animate-festive-twinkle, .animate-festive-glow,
+      .animate-festive-sway, .animate-festive-drift, .animate-festive-light,
+      .animate-festive-sparkle { animation: none; }
+    }
+  `}</style>
+
+        {/* ================= BACKGROUND ART LAYER ================= */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          {/* Aurora glow bands */}
+          <div className="animate-festive-glow absolute -top-32 left-1/4 h-80 w-xl -translate-x-1/2 rounded-full bg-rose-300/35 blur-3xl" />
+          <div
+            className="animate-festive-glow absolute -top-24 right-1/4 h-72 w-120 translate-x-1/2 rounded-full bg-emerald-300/30 blur-3xl"
+            style={{ animationDelay: "2s" }}
+          />
+
+          {/* Snow mound at bottom */}
+          <svg
+            className="absolute inset-x-0 bottom-0 h-16 w-full text-white/70"
+            viewBox="0 0 1440 80"
+            preserveAspectRatio="none"
+          >
+            <path
+              fill="currentColor"
+              d="M0,64 C180,20 360,20 540,48 C720,76 900,20 1080,32 C1260,44 1350,60 1440,48 L1440,80 L0,80 Z"
+            />
+          </svg>
+
+          {/* Twinkling garland of lights across the top */}
+          <svg
+            className="absolute inset-x-0 top-0 h-24 w-full"
+            viewBox="0 0 1440 96"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0,20 Q360,80 720,20 T1440,20"
+              fill="none"
+              stroke="rgba(39,35,87,0.15)"
+              strokeWidth="1.5"
+            />
+          </svg>
+          {[
+            { left: "6%", delay: "0s", color: "text-rose-400" },
+            { left: "16%", delay: "0.4s", color: "text-amber-400" },
+            { left: "28%", delay: "0.8s", color: "text-emerald-400" },
+            { left: "40%", delay: "1.2s", color: "text-sky-400" },
+            { left: "52%", delay: "0.2s", color: "text-rose-400" },
+            { left: "64%", delay: "0.6s", color: "text-amber-400" },
+            { left: "76%", delay: "1.0s", color: "text-emerald-400" },
+            { left: "88%", delay: "1.4s", color: "text-sky-400" },
+          ].map((l, i) => (
+            <span
+              key={i}
+              className={`animate-festive-light absolute top-6 ${l.color} select-none`}
+              style={{ left: l.left, animationDelay: l.delay }}
+            >
+              <svg
+                width="10"
+                height="14"
+                viewBox="0 0 10 14"
+                fill="currentColor"
+              >
+                <circle cx="5" cy="8" r="4" />
+                <rect x="4" y="0" width="2" height="4" />
+              </svg>
+            </span>
+          ))}
+
+          {/* Swaying ornaments top-left and top-right */}
+          <div className="animate-festive-sway absolute left-[6%] top-0 hidden sm:block">
+            <div className="h-16 w-px bg-linear-to-b from-transparent to-emerald-400/60" />
+            <div className="h-6 w-6 -translate-x-1/2 rounded-full bg-linear-to-br from-emerald-400 to-emerald-600 shadow-md ring-2 ring-white/60" />
+          </div>
+          <div
+            className="animate-festive-sway absolute right-[8%] top-0 hidden sm:block"
+            style={{ animationDelay: "1.2s" }}
+          >
+            <div className="h-20 w-px bg-linear-to-b from-transparent to-rose-400/60" />
+            <div className="h-7 w-7 -translate-x-1/2 rounded-full bg-linear-to-br from-rose-400 to-rose-600 shadow-md ring-2 ring-white/60" />
+          </div>
+
+          {/* Sleigh silhouette drifting */}
+          <svg
+            className="animate-festive-drift absolute right-[12%] top-10 h-10 w-20 text-[#272357]/20"
+            viewBox="0 0 120 60"
+            fill="currentColor"
+          >
+            <path d="M10,45 Q10,35 20,35 L95,35 Q108,35 108,45 L108,50 L95,50 L95,45 L20,45 L20,50 L10,50 Z" />
+            <path d="M25,35 L35,20 Q38,17 42,20 L50,35 Z" />
+            <path d="M55,35 L60,22 Q62,20 64,22 L70,35 Z" />
+            <circle cx="100" cy="30" r="2" />
+            <circle cx="90" cy="28" r="2" />
+          </svg>
+
+          {/* Large soft snow bokeh */}
+          <div className="absolute left-[10%] top-[40%] h-40 w-40 rounded-full bg-white/40 blur-2xl" />
+          <div className="absolute right-[14%] top-[55%] h-56 w-56 rounded-full bg-white/35 blur-3xl" />
+
+          {/* Falling snowflakes — layered sizes */}
+          {[
+            {
+              left: "5%",
+              size: "text-2xl",
+              color: "text-white",
+              delay: "0s",
+              dur: "14s",
+            },
+            {
+              left: "14%",
+              size: "text-xs",
+              color: "text-sky-200",
+              delay: "3s",
+              dur: "11s",
+            },
+            {
+              left: "24%",
+              size: "text-sm",
+              color: "text-white",
+              delay: "6s",
+              dur: "16s",
+            },
+            {
+              left: "36%",
+              size: "text-lg",
+              color: "text-emerald-200",
+              delay: "1s",
+              dur: "13s",
+            },
+            {
+              left: "48%",
+              size: "text-xs",
+              color: "text-white",
+              delay: "8s",
+              dur: "12s",
+            },
+            {
+              left: "58%",
+              size: "text-base",
+              color: "text-sky-200",
+              delay: "2s",
+              dur: "15s",
+            },
+            {
+              left: "68%",
+              size: "text-sm",
+              color: "text-white",
+              delay: "5s",
+              dur: "10s",
+            },
+            {
+              left: "78%",
+              size: "text-2xl",
+              color: "text-rose-200",
+              delay: "7s",
+              dur: "17s",
+            },
+            {
+              left: "88%",
+              size: "text-xs",
+              color: "text-white",
+              delay: "4s",
+              dur: "12s",
+            },
+            {
+              left: "94%",
+              size: "text-base",
+              color: "text-emerald-200",
+              delay: "9s",
+              dur: "14s",
+            },
+          ].map((s, i) => (
+            <span
+              key={i}
+              className={`animate-festive-fall absolute top-0 ${s.size} ${s.color} select-none opacity-90`}
+              style={{
+                left: s.left,
+                animationDelay: s.delay,
+                animationDuration: s.dur,
+              }}
+            >
+              ❄
+            </span>
+          ))}
+
+          {/* Twinkling sparkles near headline */}
+          <span className="animate-festive-twinkle absolute left-[30%] top-1/3 text-xl text-amber-300">
+            ✦
+          </span>
+          <span
+            className="animate-festive-twinkle absolute right-[30%] top-1/3 text-lg text-rose-300"
+            style={{ animationDelay: "1s" }}
+          >
+            ✦
+          </span>
+          <span
+            className="animate-festive-twinkle absolute left-[20%] bottom-1/4 text-sm text-emerald-300"
+            style={{ animationDelay: "0.5s" }}
+          >
+            ✦
+          </span>
+          <span
+            className="animate-festive-twinkle absolute right-[20%] bottom-1/4 text-sm text-sky-300"
+            style={{ animationDelay: "1.5s" }}
+          >
+            ✦
+          </span>
+        </div>
+
+        {/* ================= CONTENT ================= */}
+        <div className="relative mx-auto max-w-3xl">
+          <p className="sm:mb-4 flex-col sm:flex-row inline-flex items-center gap-2 rounded-full px-4 sm:py-2">
+            <span className="text-4xl leading-none">🎄</span>
+            <span className="font-['Pinyon_Script',Georgia,serif] text-6xl leading-none text-rose-600">
+              Especial de Natal
+            </span>
+          </p>
+        </div>
+
+        {/* Bottom fade into page background */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-16 bg-linear-to-b from-transparent to-slate-50"
         />
       </section>
 
